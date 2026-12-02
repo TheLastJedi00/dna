@@ -1,12 +1,14 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header gradient-primary-to-secondary-85">
+<main class="pt-header">
+  <app-page-band
+    titulo="Astrologia"
+    [nome]="faixa.nome()"
+    [voltarPara]="faixa.voltarPara()"
+    [voltarTexto]="faixa.voltarTexto()"
+  >
+    <p class="band-text">O mapa do seu sucesso.</p>
+  </app-page-band>
   <section class="mx-auto container main-padding bg-white">
-    <app-dna-title-card
-      imgSrc="https://i.imgur.com/Wh3IKVb.png"
-      imgAlt="Astrologia"
-      title="Astrologia"
-      subTitle="O mapa do seu sucesso."
-    ></app-dna-title-card>
     <app-dna-description-card
       [innerHtml]="descriptionHtml()"
       title="O que é a Astrologia Ocidental?"

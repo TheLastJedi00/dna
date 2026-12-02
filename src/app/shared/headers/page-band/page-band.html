@@ -1,0 +1,23 @@
+<section class="page-band">
+  <div class="page-band-content">
+    @if (voltarPara()) {
+      <a class="band-back" [routerLink]="voltarPara()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+        {{ voltarTexto() }}
+      </a>
+    }
+    <h1 class="page-band-title">{{ titulo() }}</h1>
+    @if (nome()) {
+      <p class="page-band-name">{{ nome() }}</p>
+    }
+    <ng-content />
+  </div>
+</section>

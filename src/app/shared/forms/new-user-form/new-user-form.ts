@@ -1,13 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  model,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserData } from '../../../core/models/userdata.model';
@@ -15,12 +6,11 @@ import { UserService } from '../../../core/services/user.service';
 import { firstValueFrom } from 'rxjs';
 import { Infinity } from '../../loading/infinity/infinity';
 import { InviteService } from '../../../core/services/invite.service';
-import {
-  DEFAULT_PRONOUN,
-  Pronoun,
-  userLabel,
-  newUserLabel,
-} from '../../../core/utils/pronoun';
+import { UFS } from '../../../core/models/brasil.constants';
+import { Field } from '../field/field';
+import { FormPending } from '../form-pending/form-pending';
+import { FormSubmit } from '../form-pending/form-submit';
+import { DEFAULT_PRONOUN, Pronoun, userLabel, newUserLabel } from '../../../core/utils/pronoun';
 
 /**
  * Form de usuário reutilizado para **criar** e **editar**. Sem `user` é criação
@@ -29,7 +19,7 @@ import {
  */
 @Component({
   selector: 'app-new-user-form',
-  imports: [IconTextButton, ReactiveFormsModule, Infinity],
+  imports: [IconTextButton, ReactiveFormsModule, Infinity, Field, FormPending],
   templateUrl: './new-user-form.html',
   styleUrl: './new-user-form.scss',
 })
@@ -49,6 +39,9 @@ export class NewUserForm {
   saved = output<void>();
 
   isEditing = computed(() => !!this.user());
+  protected readonly ufs = UFS;
+  /** Salvar sempre habilitado; com pendências mostra o resumo (spec 011). */
+  protected readonly envio = new FormSubmit();
   isLoading = signal(false);
 
   /**
@@ -106,9 +99,13 @@ export class NewUserForm {
       birthDate: u.birthDate,
       birthTime: u.birthTime,
       birthCity: city,
-      birthUf: uf,
+      // UF fora da lista volta vazia, com erro (spec 011, Estratégia 4).
+      birthUf: (UFS as readonly string[]).includes(uf) ? uf : '',
       businessArea: u.businessArea ?? '',
     });
+    if (uf && !(UFS as readonly string[]).includes(uf)) {
+      this.createUserForm.controls.birthUf.markAsTouched();
+    }
     this.pronoun.set(u.pronoun ?? DEFAULT_PRONOUN);
   }
 
@@ -118,10 +115,7 @@ export class NewUserForm {
   }
 
   async submit() {
-    if (this.createUserForm.invalid) {
-      this.createUserForm.markAllAsTouched();
-      return;
-    }
+    if (!this.envio.tentar(this.createUserForm)) return;
     this.isLoading.set(true);
     const form = this.createUserForm.getRawValue();
     const profile = {
@@ -134,9 +128,7 @@ export class NewUserForm {
     };
     try {
       if (this.isEditing()) {
-        await firstValueFrom(
-          this.userService.updateUser(this.user()!.id!, profile),
-        );
+        await firstValueFrom(this.userService.updateUser(this.user()!.id!, profile));
       } else {
         // Convite (spec 010): sem senha; a pessoa recebe "Defina sua senha".
         const email = form.email.trim();
@@ -153,6 +145,7 @@ export class NewUserForm {
   }
 
   private reset() {
+    this.envio.limpar();
     this.open.set(false);
     this.createUserForm.reset();
     this.pronoun.set(DEFAULT_PRONOUN);

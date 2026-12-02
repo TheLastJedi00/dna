@@ -6,7 +6,8 @@
   >
     <div class="flex flex-col justify-center items-center">
       <app-logo class="flex w-full sm:w-[25vw] mb-4"></app-logo>
-      <app-button variant="elevated"
+      <app-button
+        variant="elevated"
         text="Iniciar Minha Jornada"
         classes="bg-primary text-white"
         (action)="navigateToUserLogin()"
@@ -17,7 +18,9 @@
     >
       <!-- Scrim: com bg-black/10 o contraste do título dependia da foto. -->
       <div class="backdrop-blur-[2px] h-full w-full bg-black/45 flex items-center justify-center">
-        <h2 class="text-white text-[2.5rem] p-4 text-center font-style-script">
+        <h2
+          class="text-white text-[1.75rem] md:text-[2rem] leading-snug p-6 text-center font-merriweather font-bold"
+        >
           Sua bússola interna está pronta para ser ativada
         </h2>
       </div>
@@ -27,7 +30,9 @@
   <section
     class="container flex flex-col justify-center items-center mx-auto bg-secondary-light py-4 main-padding"
   >
-    <h2 class="text-center text-xl font-semibold text-primary mb-0">A Tríade do Sucesso</h2>
+    <h2 class="text-center text-xl font-merriweather font-bold text-primary mb-0">
+      A Tríade do Sucesso
+    </h2>
     <hr class="mt-3 mb-5 w-[50%] text-secondary" />
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <app-bg-image-card
@@ -58,12 +63,12 @@
     class="container main-padding bg-white mx-auto flex flex-col justify-between items-center md:flex-row items-center gap-8 py-10"
   >
     <div class="md:w-[50%]">
-      <h3 class="text-primary font-semibold text-2xl">Paula Marjorie</h3>
-      <p class="mt-5 opacity-90">
+      <h3 class="text-primary font-merriweather font-bold text-2xl">Paula Marjorie</h3>
+      <p class="mt-5 leading-relaxed">
         Com anos de experiência guiando mulheres ao topo de suas carreiras, Paula Marjorie
         desenvolveu o método DNA para trazer clareza e propósito ao mundo corporativo.
       </p>
-      <p class="mt-5 opacity-90">
+      <p class="mt-5 leading-relaxed">
         Sua abordagem une o pragmatismo dos negócios com a profundidade das ciências milenares,
         criando um caminho único para o sucesso sustentável.
       </p>
@@ -82,10 +87,13 @@
   </section>
   <!-- CTA -->
   <section
-    class="main-padding bg-black/70 container mx-auto flex flex-col items-center justify-center gap-6 md:flex-row md:justify-between py-10"
+    class="main-padding bg-primary container mx-auto flex flex-col items-center justify-center gap-6 md:flex-row md:justify-between py-10"
   >
-    <h4 class="text-2xl sm:text-3xl md:text-4xl text-white">Pronta para descobrir seu DNA de Empresária?</h4>
-    <app-button variant="elevated"
+    <h4 class="text-2xl sm:text-3xl md:text-4xl text-white font-merriweather font-bold">
+      Pronta para descobrir seu DNA de Empresária?
+    </h4>
+    <app-button
+      variant="elevated"
       text="Acessar Minha Jornada"
       classes="bg-secondary text-white text-lg"
       (action)="navigateToUserLogin()"

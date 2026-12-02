@@ -7,8 +7,7 @@
     <li>os conteúdos gerados e o Plano Perfeito</li>
   </ul>
 
-  <div class="settings-field">
-    <label for="delete-password">Sua senha</label>
+  <app-field label="Sua senha">
     <input
       id="delete-password"
       name="password"
@@ -17,9 +16,8 @@
       [ngModel]="password()"
       (ngModelChange)="password.set($event)"
     />
-  </div>
-  <div class="settings-field">
-    <label for="delete-confirm">Digite {{ confirmWord }} para confirmar</label>
+  </app-field>
+  <app-field [label]="'Digite ' + confirmWord + ' para confirmar'">
     <input
       id="delete-confirm"
       name="confirm"
@@ -30,7 +28,7 @@
       [ngModel]="typed()"
       (ngModelChange)="typed.set($event)"
     />
-  </div>
+  </app-field>
 
   @if (error()) {
     <p class="settings-msg settings-msg-error" role="alert">{{ error() }}</p>

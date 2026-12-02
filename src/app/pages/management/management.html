@@ -1,29 +1,16 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header gradient-primary-to-secondary-85 min-h-[80vh]">
-  <section class="main-padding container mx-auto bg-white">
-    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
-      <!--
-        Título coletivo: a listagem mistura pronomes, então não há flexão única
-        a aplicar aqui — o termo por pronome aparece no detalhe de cada cadastro.
-      -->
-      <h1 class="capitalize text-xl font-merriweather text-primary">{{ pageTitle() }}</h1>
-      <app-icon-text-button
-        icon="arrow-left"
-        text="Voltar"
-        (click)="this.router.navigate(['dashboard'])"
-      ></app-icon-text-button>
-    </div>
-
+<main class="pt-header">
+  <app-page-band [titulo]="pageTitle()" voltarPara="/dashboard" voltarTexto="Início">
+    <p class="band-text">Cadastre, edite, envie convites e acompanhe o acesso de cada um.</p>
+  </app-page-band>
+  <section class="panel-body">
     <!-- Controles: novo usuário, busca e filtro de status (empilham no mobile) -->
-    <div class="mt-4 grid gap-3 md:grid-cols-[1fr_1.5fr_auto] md:items-center">
+    <div class="grid gap-3 md:grid-cols-[1fr_1.5fr_auto] md:items-end">
       <app-new-user-form (saved)="load()"></app-new-user-form>
 
-      <input
-        type="search"
-        placeholder="Buscar por nome"
-        [ngModel]="search()"
-        (ngModelChange)="onSearchChange($event)"
-      />
+      <app-field label="Buscar por nome">
+        <input type="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" />
+      </app-field>
 
       <div class="segmented" role="group" aria-label="Filtrar por status">
         <button
@@ -69,10 +56,7 @@
           />
         }
         @default {
-          <app-detailed-list
-            [users]="users()"
-            (select)="openDetails($event)"
-          ></app-detailed-list>
+          <app-detailed-list [users]="users()" (select)="openDetails($event)"></app-detailed-list>
         }
       }
     </div>

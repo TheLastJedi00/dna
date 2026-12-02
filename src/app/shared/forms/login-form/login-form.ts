@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Infinity } from '../../loading/infinity/infinity';
 import { authErrorMessage, firebaseAuthCode } from '../../../core/utils/firebase-auth-error';
+import { Field } from '../field/field';
+import { FormSubmit } from '../form-pending/form-submit';
 
 /** Erros da redefinição que a pessoa consegue resolver; o resto vira resposta neutra. */
 const FORGOT_ERRORS_SHOWN = [
@@ -16,7 +18,7 @@ const FORGOT_ERRORS_SHOWN = [
 
 @Component({
   selector: 'app-login-form',
-  imports: [AppButton, Logo, Infinity, ReactiveFormsModule],
+  imports: [AppButton, Logo, Infinity, ReactiveFormsModule, Field],
   templateUrl: './login-form.html',
   styleUrl: './login-form.scss',
 })
@@ -30,6 +32,11 @@ export class LoginForm {
   /** `login` (padrão) ou `forgot` ("Esqueci minha senha"). */
   mode = signal<'login' | 'forgot'>('login');
   resetSent = signal(false);
+  /**
+   * Botões sempre habilitados (spec 011): com campo faltando ou e-mail fora do
+   * formato, o erro aparece no campo e o foco vai até ele.
+   */
+  private readonly envio = new FormSubmit();
 
   protected loginForm = this.fb.nonNullable.group({
     email: this.fb.nonNullable.control('', [Validators.email, Validators.required]),
@@ -45,11 +52,13 @@ export class LoginForm {
     this.forgotForm.setValue({ email: this.loginForm.controls.email.value.trim() });
     this.resetSent.set(false);
     this.error.set(null);
+    this.envio.limpar();
     this.mode.set('forgot');
   }
 
   showLogin() {
     this.error.set(null);
+    this.envio.limpar();
     this.mode.set('login');
   }
 
@@ -59,7 +68,7 @@ export class LoginForm {
    * que a pessoa pode corrigir (e-mail inválido, sem conexão, limite) aparecem.
    */
   async onForgot() {
-    if (this.forgotForm.invalid) return;
+    if (!this.envio.tentar(this.forgotForm)) return;
     this.isLoading.set(true);
     this.error.set(null);
     try {
@@ -78,7 +87,7 @@ export class LoginForm {
   }
 
   async onLogin() {
-    if (this.loginForm.invalid) return;
+    if (!this.envio.tentar(this.loginForm)) return;
     this.isLoading.set(true);
     this.error.set(null);
     const { email, password } = this.loginForm.getRawValue();
