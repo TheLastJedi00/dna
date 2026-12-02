@@ -199,10 +199,17 @@
             @for (canal of canais.controls; track canal) {
               <div [formGroupName]="$index" class="flex gap-3 w-full items-end">
                 <div class="grid gap-3 flex-1 min-w-0 sm:grid-cols-[9rem_1fr]">
-                  <app-field [label]="'Canal ' + ($index + 1) + ', número'" hint="Ex.: 10-20">
+                  <app-field
+                    [label]="'Canal ' + ($index + 1) + ', número'"
+                    hint="Os dois portões, ex.: 10-20"
+                    [messages]="{ pattern: 'Use os dois portões separados por hífen, ex.: 10-20.' }"
+                  >
                     <input formControlName="id" type="text" />
                   </app-field>
-                  <app-field [label]="'Canal ' + ($index + 1) + ', nome'">
+                  <app-field
+                    [label]="'Canal ' + ($index + 1) + ', nome'"
+                    hint="Ex.: Canal do Despertar"
+                  >
                     <input formControlName="nome" type="text" />
                   </app-field>
                 </div>
@@ -229,25 +236,32 @@
 
         <fieldset id="dh-ativacoes" class="form-section">
           <legend>Ativações</legend>
-          <div class="form-grid">
-            <app-field label="Personalidade, Sol"
-              ><input formControlName="personalidade_sol" type="text"
-            /></app-field>
-            <app-field label="Personalidade, Terra"
-              ><input formControlName="personalidade_terra" type="text"
-            /></app-field>
-            <app-field label="Personalidade, Lua"
-              ><input formControlName="personalidade_lua" type="text"
-            /></app-field>
-            <app-field label="Desenho, Sol"
-              ><input formControlName="desenho_sol" type="text"
-            /></app-field>
-            <app-field label="Desenho, Terra"
-              ><input formControlName="desenho_terra" type="text"
-            /></app-field>
-            <app-field label="Desenho, Lua"
-              ><input formControlName="desenho_lua" type="text"
-            /></app-field>
+          <p class="form-hint">O portão de cada ativação, de 1 a 64.</p>
+          <div class="entry-table" style="--entry-cols: 8rem repeat(3, minmax(0, 1fr))">
+            <div class="entry-row entry-head" aria-hidden="true">
+              <span></span>
+              @for (planeta of planetasAtivacao; track planeta.chave) {
+                <span>{{ planeta.rotulo }}</span>
+              }
+            </div>
+            @for (lado of ladosAtivacao; track lado.chave) {
+              <div class="entry-row">
+                <span class="entry-row-name">{{ lado.rotulo }}</span>
+                @for (planeta of planetasAtivacao; track planeta.chave) {
+                  <div class="entry-cell" [attr.data-col]="planeta.rotulo">
+                    <app-field [label]="lado.rotulo + ', ' + planeta.rotulo" hideLabel>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="64"
+                        [formControlName]="lado.chave + '_' + planeta.chave"
+                      />
+                    </app-field>
+                  </div>
+                }
+              </div>
+            }
           </div>
         </fieldset>
 
@@ -272,7 +286,13 @@
             <app-field label="Cruz" hint="Ex.: Cruz da Explicação">
               <input formControlName="cruz" type="text" />
             </app-field>
-            <app-field label="Portões" hint="Ex.: 4/49 - 23/43">
+            <app-field
+              label="Portões"
+              hint="Quatro portões, ex.: 4/49 - 23/43"
+              [messages]="{
+                pattern: 'Use o formato 4/49 - 23/43, com espaço antes e depois do hífen.',
+              }"
+            >
               <input formControlName="portoes" type="text" />
             </app-field>
             <app-field label="Quarto de cruz" class="sm:col-span-2">

@@ -3,6 +3,7 @@ import { Field } from '../field/field';
 import { FormIndex, FormSection } from '../form-index/form-index';
 import { FormPending } from '../form-pending/form-pending';
 import { FormSubmit } from '../form-pending/form-submit';
+import { inteiroEntre } from '../field/validators';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import {
   FormArray,
@@ -26,9 +27,12 @@ import { EstadoCentro, gradeParaTexto, textoParaGrade } from '../../../core/util
 import {
   ANGULOS,
   AUTORIDADES,
+  CANAL_PATTERN,
   CENTROS,
   Centro,
   PERFIS,
+  PORTAO,
+  PORTOES_PATTERN,
   ANGULO_GRUPO_MAP,
   Angulo,
   QUARTOS_DE_CRUZ,
@@ -81,22 +85,17 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
         ]),
       ) as Record<Centro, FormControl<EstadoCentro | ''>>,
     ),
-    canais: this.fb.nonNullable.array([
-      this.fb.nonNullable.group({
-        id: ['', Validators.required],
-        nome: ['', Validators.required],
-      }),
-    ]),
-    personalidade_sol: this.fb.control('', [Validators.required]),
-    personalidade_terra: this.fb.control('', [Validators.required]),
-    personalidade_lua: this.fb.control('', [Validators.required]),
-    desenho_sol: this.fb.control('', [Validators.required]),
-    desenho_terra: this.fb.control('', [Validators.required]),
-    desenho_lua: this.fb.control('', [Validators.required]),
+    canais: this.fb.nonNullable.array([this.novoCanal()]),
+    personalidade_sol: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
+    personalidade_terra: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
+    personalidade_lua: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
+    desenho_sol: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
+    desenho_terra: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
+    desenho_lua: this.fb.control('', [Validators.required, inteiroEntre(...PORTAO)]),
     angulo: this.fb.control('', [Validators.required]),
     grupo_de_destino: this.fb.control(''),
     cruz: this.fb.control('', [Validators.required]),
-    portoes: this.fb.control('', [Validators.required]),
+    portoes: this.fb.control('', [Validators.required, Validators.pattern(PORTOES_PATTERN)]),
     quarto_cruz: this.fb.control('', [Validators.required]),
   });
 
@@ -140,6 +139,16 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   protected readonly tiposAuricos = TIPOS_AURICOS;
   protected readonly autoridades = AUTORIDADES;
   protected readonly centros = CENTROS;
+  /** Tabela das ativações: linhas × colunas, nomes dos controles `lado_planeta`. */
+  protected readonly ladosAtivacao = [
+    { chave: 'personalidade', rotulo: 'Personalidade' },
+    { chave: 'desenho', rotulo: 'Desenho' },
+  ] as const;
+  protected readonly planetasAtivacao = [
+    { chave: 'sol', rotulo: 'Sol' },
+    { chave: 'terra', rotulo: 'Terra' },
+    { chave: 'lua', rotulo: 'Lua' },
+  ] as const;
   protected readonly estadosCentro: { valor: EstadoCentro; rotulo: string }[] = [
     { valor: 'definido', rotulo: 'Definido' },
     { valor: 'indefinido', rotulo: 'Indefinido' },
@@ -200,12 +209,15 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   }
 
   addCanal() {
-    this.canais.push(
-      this.fb.nonNullable.group({
-        id: ['', Validators.required],
-        nome: ['', Validators.required],
-      }),
-    );
+    this.canais.push(this.novoCanal());
+  }
+
+  /** Canal: os dois portões (`10-20`) e o nome. */
+  private novoCanal(id = '', nome = '') {
+    return this.fb.nonNullable.group({
+      id: [id, [Validators.required, Validators.pattern(CANAL_PATTERN)]],
+      nome: [nome, Validators.required],
+    });
   }
 
   removeCanal(index: number) {
@@ -232,12 +244,7 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
     // O FormArray de canais é reconstruído: a quantidade varia por usuário.
     this.canais.clear();
     for (const canal of data.canais ?? []) {
-      this.canais.push(
-        this.fb.nonNullable.group({
-          id: [canal.id, Validators.required],
-          nome: [canal.nome, Validators.required],
-        }),
-      );
+      this.canais.push(this.novoCanal(canal.id, canal.nome));
     }
     if (this.canais.length === 0) this.addCanal();
 

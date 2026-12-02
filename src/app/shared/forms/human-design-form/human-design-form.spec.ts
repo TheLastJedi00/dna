@@ -241,4 +241,47 @@ describe('HumanDesignForm', () => {
       expect(el.querySelector('.form-pending')!.textContent).toContain('Centro Cabeça');
     });
   });
+
+  describe('formatos', () => {
+    it('canal no formato 10-20', () => {
+      const canal = component.canais.at(0).get('id')!;
+      canal.setValue('10 20');
+      expect(canal.hasError('pattern')).toBe(true);
+      canal.setValue('10-20');
+      expect(canal.valid).toBe(true);
+    });
+
+    it('ativação é portão de 1 a 64', () => {
+      const sol = form().controls.personalidade_sol;
+      sol.setValue('65');
+      expect(sol.hasError('inteiroEntre')).toBe(true);
+      sol.setValue('64');
+      expect(sol.valid).toBe(true);
+    });
+
+    it('portões no formato 4/49 - 23/43', () => {
+      const portoes = form().controls.portoes;
+      portoes.setValue('4/49-23/43');
+      expect(portoes.hasError('pattern')).toBe(true);
+      portoes.setValue('4/49 - 23/43');
+      expect(portoes.valid).toBe(true);
+    });
+
+    it('a tabela de ativações tem um campo por lado e planeta', async () => {
+      await fixture.whenStable();
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+      const rotulos = Array.from(el.querySelectorAll('#dh-ativacoes label')).map((l) =>
+        l.textContent!.trim(),
+      );
+      expect(rotulos).toEqual([
+        'Personalidade, Sol',
+        'Personalidade, Terra',
+        'Personalidade, Lua',
+        'Desenho, Sol',
+        'Desenho, Terra',
+        'Desenho, Lua',
+      ]);
+    });
+  });
 });
