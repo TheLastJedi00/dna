@@ -28,7 +28,10 @@ const MENSAGENS: Record<string, Gerador> = {
   pattern: () => 'Siga o formato do exemplo.',
 };
 
-const ORDEM = ['required', ...Object.keys(MENSAGENS).filter((k) => k !== 'required')];
+// `inteiroEntre` antes de min/max: o `min`/`max` do input número também
+// valida, e a faixa inteira diz mais que só o limite.
+const PRIMEIRAS = ['required', 'inteiroEntre'];
+const ORDEM = [...PRIMEIRAS, ...Object.keys(MENSAGENS).filter((k) => !PRIMEIRAS.includes(k))];
 
 export function mensagemDoErro(
   errors: ValidationErrors | null | undefined,
