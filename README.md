@@ -86,17 +86,67 @@ conexão, sessão expirada, sem permissão, não encontrado, instabilidade).
 abastece o menu lateral e o dashboard. Sem perfil em `users` (Manager → 404), o nome
 exibido é o e-mail do token. O cache é limpo quando a sessão encerra.
 
+## Formulários (spec 011)
+
+Todo campo de formulário passa pelo **`app-field`** (`shared/forms/field`): rótulo
+visível, dica de formato e erro **no próprio campo**, ligados ao controle por
+`for`/`aria-describedby`/`aria-invalid`. Não usar placeholder como rótulo.
+
+```html
+<app-field label="Casa" hint="De 1 a 12">
+  <input type="number" formControlName="casa" />
+</app-field>
+```
+
+| Input | Uso |
+| --- | --- |
+| `label` (obrigatório) | Rótulo visível; com `hideLabel` vira só `aria-label` (tabelas de entrada) |
+| `hint` | Só o **formato** esperado ("De 1 a 12", "Ex.: 10-20"), nunca o significado |
+| `optional` | Acrescenta "(opcional)" ao rótulo |
+| `messages` | Sobrescreve a mensagem de um erro (`{ pattern: 'Use o formato 10-20.' }`) |
+
+- **Mensagens**: `field/messages.ts` diz como corrigir ("Use um número inteiro de 1 a
+  12."), uma por vez, com o vazio antes do formato. O erro aparece depois do blur ou da
+  tentativa de salvar.
+- **Validadores** (`field/validators.ts`): `inteiroEntre(min, max)`, `fimDoPeriodo`
+  (ano final ou "em diante") e `ateDoPeriodo` (período do ano pessoal). As faixas
+  vivem em `core/models/*.constants.ts` e espelham a validação da API.
+- **Salvar sempre habilitado**: `FormSubmit.tentar(form)` marca tudo como tocado e, com
+  pendências, mostra o resumo `app-form-pending` ("Faltam N campos", com links) e
+  leva o foco ao primeiro campo com erro.
+- **Formulários longos** (pilares): seções em `fieldset.form-section` com `legend`,
+  índice `app-form-index` com o progresso de cada seção, tabelas de entrada
+  (`.entry-table`, viram cartões no mobile) e grade de estados (`.state-picker`).
+  Valores derivados (ex.: assinatura do tipo áurico) ficam numa `<dl class="derived">`,
+  fora do formulário.
+- **Reedição de dados antigos**: valor fora da lista volta vazio e valor fora da regra
+  volta marcado com erro (`marcarInvalidosPreenchidos`), para a pessoa corrigir antes
+  de salvar.
+- **Leitura**: depois de salvos, os dados aparecem em `<dl>` (`.data-section`/
+  `.data-list`, duas colunas no desktop) com os mesmos títulos das seções.
+
+## Telas (spec 011)
+
+- **Faixas**: `app-welcome-band` (nome em Style Script, dashboard, Meu Perfil e ficha
+  do usuário) e `app-page-band` (título em Merriweather, gestão e pilares; o nome da
+  pessoa só entra em script). O "voltar" das páginas de pilar vem de `faixaDoPilar`:
+  gestão volta para a ficha do usuário, o usuário para o Início.
+- **Painel em linhas**: `.panel-body` + `.map` com `app-map-row` (com selo de
+  status) ou `app-list-row` (listas da gestão). Cartões soltos com botão
+  "Detalhes" não são mais usados.
+- **Status dos pilares** na ficha: Não preenchido · Dados salvos · Análise gerada.
+
 ## Formulário de Desenho Humano
 
-Três campos são `select` (as opções vivem em
-`core/models/human-design.constants.ts`, espelhando o `@IsIn` da API) e cinco são
-derivados deles — ficam `readonly` no formulário, mas continuam sendo enviados:
+Tipo áurico, autoridade, perfil, ângulo e quarto de cruz são `select` (as listas
+vivem em `core/models/human-design.constants.ts`, espelhando o `@IsIn` da API). Os
+centros são uma grade de 9 linhas (Definido / Indefinido / Aberto). Os valores
+derivados não são digitados: aparecem em leitura e são enviados junto.
 
 | Escolha | Preenche |
 | --- | --- |
-| **Tipo Áurico** — Geradora · Geradora Manifestante · Projetora · Manifestadora · Refletora | Aura, Energia, Palavra Chave, Estratégia |
-| **Ângulo** — Ângulo Direito · Ângulo Esquerdo · Justa Posição | Grupo de Destino (Pessoal · Transpessoal · Justa Posição) |
-| **Quarto de Cruz** — Quarto 1 a 4 (Iniciação · Civilização · Dualidade · Mutação) | — |
+| **Tipo Áurico** | Aura, Energia, Palavra Chave, Estratégia, Assinatura, Tema do Não-Ser |
+| **Ângulo** | Grupo de Destino (Pessoal · Transpessoal · Justa Posição) |
 
 Mapeamento do Tipo Áurico:
 
@@ -106,6 +156,8 @@ Mapeamento do Tipo Áurico:
 | Projetora | Focalizada e Absorvente | Não Energético | Guia | Aguardar os Convites |
 | Manifestadora | Fechada e Repelente | Inicia Energia | Guia | Informar Antes de Agir |
 | Refletora | Que Tira Amostras | Não Energético | Discernidora | Aguardar o Ciclo Lunar |
+
+Assinatura e Tema do Não-Ser de cada tipo estão em `TIPO_AURICO_MAP`.
 
 ## Edição dos dados de DNA
 
