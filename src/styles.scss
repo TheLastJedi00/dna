@@ -764,6 +764,8 @@ $secondary-color: #826a3c;
 .entry-cell::before {
   content: attr(data-col);
   display: block;
+  // Rótulo da coluna primeiro, dica depois, campo por último.
+  order: -2;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-text);
