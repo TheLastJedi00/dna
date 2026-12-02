@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 import { AstrologyService } from '../../../core/services/astrology.service';
 import { LeituraAstrologica, PontoAstrologico } from '../../../core/models/astrology.model';
-import { CASAS, SIGNOS } from '../../../core/models/astrology.constants';
+import { CASAS, PLANETAS_POR_ELEMENTO, SIGNOS } from '../../../core/models/astrology.constants';
 import { Parcial } from '../../../core/models/parcial';
 import { firstValueFrom } from 'rxjs';
 import { Infinity } from '../../loading/infinity/infinity';
@@ -66,6 +66,12 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
   );
 
   protected readonly signos = SIGNOS;
+  protected readonly elementos = [
+    ['elementos_fogo', 'Fogo'],
+    ['elementos_terra', 'Terra'],
+    ['elementos_ar', 'Ar'],
+    ['elementos_agua', 'Água'],
+  ] as const;
   protected readonly tabelas = [
     { id: 'astro-triade', titulo: 'Tríade', pontos: TRIADE },
     { id: 'astro-casas', titulo: 'Casas importantes', pontos: CASAS_IMPORTANTES },
@@ -77,10 +83,10 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
         [...TRIADE, ...CASAS_IMPORTANTES].map(({ chave }) => [chave, this.ponto()]),
       ) as Record<ChavePonto, ReturnType<AstrologyForm['ponto']>>,
     ),
-    elementos_fogo: this.fb.control<number | null>(null, [Validators.required]),
-    elementos_terra: this.fb.control<number | null>(null, [Validators.required]),
-    elementos_ar: this.fb.control<number | null>(null, [Validators.required]),
-    elementos_agua: this.fb.control<number | null>(null, [Validators.required]),
+    elementos_fogo: this.elemento(),
+    elementos_terra: this.elemento(),
+    elementos_ar: this.elemento(),
+    elementos_agua: this.elemento(),
   });
 
   protected readonly secoes: FormSection[] = [
@@ -103,6 +109,14 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
 
   /** Botão de salvar sempre habilitado; com pendências mostra o resumo. */
   protected readonly envio = new FormSubmit();
+
+  /** Quantos planetas o mapa tem no elemento: 0 a 10 (decisão 8). */
+  private elemento() {
+    return new FormControl<number | null>(null, [
+      Validators.required,
+      inteiroEntre(...PLANETAS_POR_ELEMENTO),
+    ]);
+  }
 
   /** Signo da lista, casa de 1 a 12 e planetas opcionais. */
   private ponto() {

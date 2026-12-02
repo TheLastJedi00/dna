@@ -167,17 +167,19 @@
 
         <fieldset id="astro-elementos" class="form-section">
           <legend>Elementos</legend>
+          <p class="form-hint">Quantos planetas o mapa tem em cada elemento, de 0 a 10.</p>
           <div class="form-grid">
-            <app-field label="Fogo"
-              ><input formControlName="elementos_fogo" type="number"
-            /></app-field>
-            <app-field label="Terra"
-              ><input formControlName="elementos_terra" type="number"
-            /></app-field>
-            <app-field label="Ar"><input formControlName="elementos_ar" type="number" /></app-field>
-            <app-field label="Água"
-              ><input formControlName="elementos_agua" type="number"
-            /></app-field>
+            @for (elemento of elementos; track elemento[0]) {
+              <app-field [label]="elemento[1]" hint="Número de planetas">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="10"
+                  [formControlName]="elemento[0]"
+                />
+              </app-field>
+            }
           </div>
         </fieldset>
 

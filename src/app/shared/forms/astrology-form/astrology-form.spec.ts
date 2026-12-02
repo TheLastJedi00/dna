@@ -103,4 +103,14 @@ describe('AstrologyForm', () => {
       expect(astroService.createAstrologyByUser).not.toHaveBeenCalled();
     });
   });
+
+  it('elementos: quantidade de planetas de 0 a 10', () => {
+    const agua = form().controls.elementos_agua;
+    agua.setValue(0);
+    expect(agua.valid).toBe(true);
+    agua.setValue(11);
+    expect(agua.hasError('inteiroEntre')).toBe(true);
+    agua.setValue(1.5);
+    expect(agua.hasError('inteiroEntre')).toBe(true);
+  });
 });
