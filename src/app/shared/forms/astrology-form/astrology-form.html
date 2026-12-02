@@ -31,55 +31,38 @@
             ></app-icon-text-button>
           </div>
         }
-        <div>
-          <p><b>Tríade Astrológica</b></p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Sol</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.triadeAstrologica?.sol?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.triadeAstrologica?.sol?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.triadeAstrologica?.sol?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Ascendente</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.triadeAstrologica?.ascendente?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.triadeAstrologica?.ascendente?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.triadeAstrologica?.ascendente?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Lua</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.triadeAstrologica?.lua?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.triadeAstrologica?.lua?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.triadeAstrologica?.lua?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Casas Importantes</b></p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Meio do Céu (Missão)</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.meioDoCeu?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.meioDoCeu?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.meioDoCeu?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Dinheiro</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.dinheiro?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.dinheiro?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.dinheiro?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Comunicação</b></p>
-          <p><b>Signo:</b> {{ astrologyData()?.comunicacao?.signo }}</p>
-          <p><b>Casa:</b> {{ astrologyData()?.comunicacao?.casaAstrologica }}</p>
-          <p><b>Planetas:</b> {{ astrologyData()?.comunicacao?.planetas }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Elementos</b></p>
-          <p><b>Fogo:</b> {{ astrologyData()?.elementos?.fogo }}</p>
-          <p><b>Terra:</b> {{ astrologyData()?.elementos?.terra }}</p>
-          <p><b>Ar:</b> {{ astrologyData()?.elementos?.ar }}</p>
-          <p><b>Água:</b> {{ astrologyData()?.elementos?.agua }}</p>
-        </div>
+        @if (leitura()) {
+          @for (tabela of tabelas; track tabela.id) {
+            <section class="data-section" [attr.aria-labelledby]="tabela.id + '-ler'">
+              <h3 [id]="tabela.id + '-ler'">{{ tabela.titulo }}</h3>
+              <dl class="data-list">
+                @for (ponto of tabela.pontos; track ponto.chave) {
+                  @let lido = pontoLido(ponto.chave);
+                  <div>
+                    <dt>{{ ponto.rotulo }}</dt>
+                    <dd>
+                      {{ lido?.signo }}, casa {{ lido?.casaAstrologica }}
+                      @if (lido?.planetas) {
+                        <br />Planetas: {{ lido?.planetas }}
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+            </section>
+          }
+          <section class="data-section" aria-labelledby="astro-elementos-ler">
+            <h3 id="astro-elementos-ler">Elementos</h3>
+            <dl class="data-list">
+              @for (elemento of elementos; track elemento[0]) {
+                <div>
+                  <dt>{{ elemento[1] }}</dt>
+                  <dd>{{ elementoLido(elemento[0]) }} planetas</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
         <app-icon-text-button
           (click)="startEdit()"
           icon="pencil"

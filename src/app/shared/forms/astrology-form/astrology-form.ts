@@ -110,6 +110,20 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
   /** Botão de salvar sempre habilitado; com pendências mostra o resumo. */
   protected readonly envio = new FormSubmit();
 
+  /** Ponto salvo, para o bloco de leitura. */
+  protected pontoLido(chave: ChavePonto): Parcial<PontoAstrologico> | undefined {
+    const data = this.leitura();
+    if (chave === 'sol' || chave === 'ascendente' || chave === 'lua') {
+      return data?.triadeAstrologica?.[chave];
+    }
+    return data?.[chave];
+  }
+
+  protected elementoLido(chave: (typeof this.elementos)[number][0]): number | undefined {
+    const nome = chave.replace('elementos_', '') as 'fogo' | 'terra' | 'ar' | 'agua';
+    return this.leitura()?.elementos?.[nome];
+  }
+
   /** Quantos planetas o mapa tem no elemento: 0 a 10 (decisão 8). */
   private elemento() {
     return new FormControl<number | null>(null, [

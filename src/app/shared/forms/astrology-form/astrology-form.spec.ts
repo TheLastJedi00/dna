@@ -113,4 +113,28 @@ describe('AstrologyForm', () => {
     agua.setValue(1.5);
     expect(agua.hasError('inteiroEntre')).toBe(true);
   });
+
+  it('o bloco de leitura mostra as seções do formulário', async () => {
+    const status = TestBed.inject(DnaStatusService) as unknown as {
+      getStatusByUserId: () => unknown;
+    };
+    status.getStatusByUserId = () => of({ astrology: true });
+    astroService.getByUserId.and.returnValue(
+      of({
+        triadeAstrologica: { sol: { signo: 'Leão', casaAstrologica: 10, planetas: 'Vênus' } },
+        dinheiro: { signo: 'Capricórnio', casaAstrologica: 2, planetas: null },
+        elementos: { fogo: 2, terra: 5, ar: 2, agua: 5 },
+      } as unknown as LeituraAstrologica),
+    );
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const titulos = Array.from(el.querySelectorAll('.data-section h3')).map((h) =>
+      h.textContent!.trim(),
+    );
+    expect(titulos).toEqual(['Tríade', 'Casas importantes', 'Elementos']);
+    expect(el.textContent).toContain('Leão, casa 10');
+    expect(el.textContent).toContain('Planetas: Vênus');
+    expect(el.textContent).toContain('5 planetas');
+  });
 });
