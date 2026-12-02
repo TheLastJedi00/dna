@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Field } from '../field/field';
 import { FormIndex, FormSection } from '../form-index/form-index';
 import { FormPending } from '../form-pending/form-pending';
@@ -41,6 +41,9 @@ import {
   TipoAurico,
 } from '../../../core/models/human-design.constants';
 
+/** Registro como pode vir da API: documentos antigos podem não ter algum grupo. */
+type Parcial<T> = { [K in keyof T]?: T[K] extends object ? Parcial<T[K]> : T[K] };
+
 @Component({
   selector: 'app-human-design-form',
   imports: [
@@ -62,6 +65,10 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly hdService = inject(HumanDesignService);
   readonly humanDesignData = signal<HumanDesignData | null>(null);
+  /** Leitura dos dados salvos, sem supor que todo grupo existe. */
+  protected readonly leitura = computed(
+    () => this.humanDesignData() as Parcial<HumanDesignData> | null,
+  );
 
   protected dhForm = this.fb.nonNullable.group({
     tipo_aurico: this.fb.control('', [Validators.required]),
