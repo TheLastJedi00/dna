@@ -1,23 +1,57 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import {
   FormBuilder,
+  FormControl,
   ReactiveFormsModule,
   Validators,
   ɵInternalFormsSharedModule,
 } from '@angular/forms';
 import { AstrologyService } from '../../../core/services/astrology.service';
-import { LeituraAstrologica } from '../../../core/models/astrology.model';
+import { LeituraAstrologica, PontoAstrologico } from '../../../core/models/astrology.model';
+import { CASAS, SIGNOS } from '../../../core/models/astrology.constants';
+import { Parcial } from '../../../core/models/parcial';
 import { firstValueFrom } from 'rxjs';
 import { Infinity } from '../../loading/infinity/infinity';
 import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { Field } from '../field/field';
+import { inteiroEntre } from '../field/validators';
+import { marcarInvalidosPreenchidos } from '../field/marcar-invalidos';
+import { FormIndex, FormSection } from '../form-index/form-index';
+import { FormPending } from '../form-pending/form-pending';
+import { FormSubmit } from '../form-pending/form-submit';
+
+/** Os seis pontos do mapa, em duas tabelas (spec 011, Estratégia 2). */
+const TRIADE = [
+  { chave: 'sol', rotulo: 'Sol' },
+  { chave: 'ascendente', rotulo: 'Ascendente' },
+  { chave: 'lua', rotulo: 'Lua' },
+] as const;
+
+const CASAS_IMPORTANTES = [
+  { chave: 'meioDoCeu', rotulo: 'Meio do céu' },
+  { chave: 'dinheiro', rotulo: 'Dinheiro' },
+  { chave: 'comunicacao', rotulo: 'Comunicação' },
+] as const;
+
+type ChavePonto = (typeof TRIADE)[number]['chave'] | (typeof CASAS_IMPORTANTES)[number]['chave'];
 
 @Component({
   selector: 'app-astrology-form',
-  imports: [IconTextButton, ɵInternalFormsSharedModule, ReactiveFormsModule, Infinity, Skeleton, LoadError],
+  imports: [
+    IconTextButton,
+    ɵInternalFormsSharedModule,
+    ReactiveFormsModule,
+    Infinity,
+    Skeleton,
+    LoadError,
+    Field,
+    FormIndex,
+    FormPending,
+  ],
   templateUrl: './astrology-form.html',
   styleUrl: './astrology-form.scss',
 })
@@ -26,40 +60,58 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly astrologyService = inject(AstrologyService);
   readonly astrologyData = signal<LeituraAstrologica | null>(null);
+  /** Leitura dos dados salvos, sem supor que todo grupo existe. */
+  protected readonly leitura = computed(
+    () => this.astrologyData() as Parcial<LeituraAstrologica> | null,
+  );
+
+  protected readonly signos = SIGNOS;
+  protected readonly tabelas = [
+    { id: 'astro-triade', titulo: 'Tríade', pontos: TRIADE },
+    { id: 'astro-casas', titulo: 'Casas importantes', pontos: CASAS_IMPORTANTES },
+  ] as const;
 
   protected astroForm = this.fb.nonNullable.group({
-    // Tríade Astrológica
-    triade_sol_signo: this.fb.control('', [Validators.required]),
-    triade_sol_casa: this.fb.control<number | null>(null, [Validators.required]),
-    triade_sol_planetas: this.fb.control<string | null>(null),
-
-    triade_ascendente_signo: this.fb.control('', [Validators.required]),
-    triade_ascendente_casa: this.fb.control<number | null>(null, [Validators.required]),
-    triade_ascendente_planetas: this.fb.control<string | null>(null),
-
-    triade_lua_signo: this.fb.control('', [Validators.required]),
-    triade_lua_casa: this.fb.control<number | null>(null, [Validators.required]),
-    triade_lua_planetas: this.fb.control<string | null>(null),
-
-    // Casas Importantes
-    meio_ceu_signo: this.fb.control('', [Validators.required]),
-    meio_ceu_casa: this.fb.control<number | null>(null, [Validators.required]),
-    meio_ceu_planetas: this.fb.control<string | null>(null),
-
-    dinheiro_signo: this.fb.control('', [Validators.required]),
-    dinheiro_casa: this.fb.control<number | null>(null, [Validators.required]),
-    dinheiro_planetas: this.fb.control<string | null>(null),
-
-    comunicacao_signo: this.fb.control('', [Validators.required]),
-    comunicacao_casa: this.fb.control<number | null>(null, [Validators.required]),
-    comunicacao_planetas: this.fb.control<string | null>(null),
-
-    // Elementos
+    pontos: this.fb.nonNullable.group(
+      Object.fromEntries(
+        [...TRIADE, ...CASAS_IMPORTANTES].map(({ chave }) => [chave, this.ponto()]),
+      ) as Record<ChavePonto, ReturnType<AstrologyForm['ponto']>>,
+    ),
     elementos_fogo: this.fb.control<number | null>(null, [Validators.required]),
     elementos_terra: this.fb.control<number | null>(null, [Validators.required]),
     elementos_ar: this.fb.control<number | null>(null, [Validators.required]),
     elementos_agua: this.fb.control<number | null>(null, [Validators.required]),
   });
+
+  protected readonly secoes: FormSection[] = [
+    ...this.tabelas.map((t) => ({
+      id: t.id,
+      titulo: t.titulo,
+      grupo: t.pontos.map(({ chave }) => this.astroForm.controls.pontos.controls[chave]),
+    })),
+    {
+      id: 'astro-elementos',
+      titulo: 'Elementos',
+      grupo: [
+        this.astroForm.controls.elementos_fogo,
+        this.astroForm.controls.elementos_terra,
+        this.astroForm.controls.elementos_ar,
+        this.astroForm.controls.elementos_agua,
+      ],
+    },
+  ];
+
+  /** Botão de salvar sempre habilitado; com pendências mostra o resumo. */
+  protected readonly envio = new FormSubmit();
+
+  /** Signo da lista, casa de 1 a 12 e planetas opcionais. */
+  private ponto() {
+    return this.fb.nonNullable.group({
+      signo: this.fb.nonNullable.control('', Validators.required),
+      casa: new FormControl<number | null>(null, [Validators.required, inteiroEntre(...CASAS)]),
+      planetas: this.fb.nonNullable.control(''),
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     await this.initPillarForm();
@@ -78,76 +130,67 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
     const data = this.astrologyData();
     if (!data) return;
 
+    const gravados: Record<ChavePonto, PontoAstrologico | undefined> = {
+      sol: data.triadeAstrologica?.sol,
+      ascendente: data.triadeAstrologica?.ascendente,
+      lua: data.triadeAstrologica?.lua,
+      meioDoCeu: data.meioDoCeu,
+      dinheiro: data.dinheiro,
+      comunicacao: data.comunicacao,
+    };
+    const pontos = this.astroForm.controls.pontos.controls;
+    for (const chave of Object.keys(gravados) as ChavePonto[]) {
+      const p = gravados[chave];
+      // Signo fora da lista volta vazio, com erro (spec 011, Estratégia 4).
+      const signo = (SIGNOS as readonly string[]).includes(p?.signo ?? '') ? p!.signo : '';
+      pontos[chave].setValue({
+        signo,
+        casa: p?.casaAstrologica ?? null,
+        planetas: p?.planetas ?? '',
+      });
+      if (p?.signo && !signo) pontos[chave].controls.signo.markAsTouched();
+    }
+
     this.astroForm.patchValue({
-      triade_sol_signo: data.triadeAstrologica?.sol?.signo,
-      triade_sol_casa: data.triadeAstrologica?.sol?.casaAstrologica,
-      triade_sol_planetas: data.triadeAstrologica?.sol?.planetas,
-
-      triade_ascendente_signo: data.triadeAstrologica?.ascendente?.signo,
-      triade_ascendente_casa: data.triadeAstrologica?.ascendente?.casaAstrologica,
-      triade_ascendente_planetas: data.triadeAstrologica?.ascendente?.planetas,
-
-      triade_lua_signo: data.triadeAstrologica?.lua?.signo,
-      triade_lua_casa: data.triadeAstrologica?.lua?.casaAstrologica,
-      triade_lua_planetas: data.triadeAstrologica?.lua?.planetas,
-
-      meio_ceu_signo: data.meioDoCeu?.signo,
-      meio_ceu_casa: data.meioDoCeu?.casaAstrologica,
-      meio_ceu_planetas: data.meioDoCeu?.planetas,
-
-      dinheiro_signo: data.dinheiro?.signo,
-      dinheiro_casa: data.dinheiro?.casaAstrologica,
-      dinheiro_planetas: data.dinheiro?.planetas,
-
-      comunicacao_signo: data.comunicacao?.signo,
-      comunicacao_casa: data.comunicacao?.casaAstrologica,
-      comunicacao_planetas: data.comunicacao?.planetas,
-
       elementos_fogo: data.elementos?.fogo,
       elementos_terra: data.elementos?.terra,
       elementos_ar: data.elementos?.ar,
       elementos_agua: data.elementos?.agua,
     });
+    marcarInvalidosPreenchidos(this.astroForm);
+  }
+
+  /** Salvar: só envia sem pendências (spec 011). */
+  async salvar(): Promise<void> {
+    if (!this.envio.tentar(this.astroForm)) return;
+    await this.saveAstrologyData();
+  }
+
+  override cancelEdit(): void {
+    this.envio.limpar();
+    super.cancelEdit();
   }
 
   async saveAstrologyData() {
     this.isLoading.set(true);
     const form = this.astroForm.getRawValue();
+    const ponto = (chave: ChavePonto): PontoAstrologico => ({
+      signo: form.pontos[chave].signo,
+      casaAstrologica: form.pontos[chave].casa!,
+      // Planetas é opcional: vazio vai como null, como antes.
+      planetas: form.pontos[chave].planetas.trim() || null,
+    });
     try {
       const astroData: LeituraAstrologica = {
         userId: this.userId(),
         triadeAstrologica: {
-          sol: {
-            signo: form.triade_sol_signo!,
-            casaAstrologica: form.triade_sol_casa!,
-            planetas: form.triade_sol_planetas,
-          },
-          ascendente: {
-            signo: form.triade_ascendente_signo!,
-            casaAstrologica: form.triade_ascendente_casa!,
-            planetas: form.triade_ascendente_planetas,
-          },
-          lua: {
-            signo: form.triade_lua_signo!,
-            casaAstrologica: form.triade_lua_casa!,
-            planetas: form.triade_lua_planetas,
-          },
+          sol: ponto('sol'),
+          ascendente: ponto('ascendente'),
+          lua: ponto('lua'),
         },
-        meioDoCeu: {
-          signo: form.meio_ceu_signo!,
-          casaAstrologica: form.meio_ceu_casa!,
-          planetas: form.meio_ceu_planetas,
-        },
-        dinheiro: {
-          signo: form.dinheiro_signo!,
-          casaAstrologica: form.dinheiro_casa!,
-          planetas: form.dinheiro_planetas,
-        },
-        comunicacao: {
-          signo: form.comunicacao_signo!,
-          casaAstrologica: form.comunicacao_casa!,
-          planetas: form.comunicacao_planetas,
-        },
+        meioDoCeu: ponto('meioDoCeu'),
+        dinheiro: ponto('dinheiro'),
+        comunicacao: ponto('comunicacao'),
         elementos: {
           fogo: form.elementos_fogo!,
           terra: form.elementos_terra!,

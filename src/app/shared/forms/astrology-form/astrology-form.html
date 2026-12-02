@@ -20,8 +20,7 @@
         @if (outdatedPillar()) {
           <div class="outdated-warning">
             <p>
-              ⚠️ Os dados de Astrologia foram alterados. O conteúdo gerado pode estar
-              desatualizado.
+              ⚠️ Os dados de Astrologia foram alterados. O conteúdo gerado pode estar desatualizado.
             </p>
             <app-icon-text-button
               (click)="createAllSupply()"
@@ -107,79 +106,102 @@
         }
       </div>
     } @else {
-      <form [formGroup]="astroForm" class="grid gap-3 max-w-[400px] text-muted">
-        <p>Tríade Astrológica</p>
-        <div class="pl-5 grid gap-3">
-          <p>Sol</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="triade_sol_signo" type="text" placeholder="Signo" />
-            <input formControlName="triade_sol_casa" type="number" placeholder="Casa" />
-            <input formControlName="triade_sol_planetas" type="text" placeholder="Planetas" />
-          </div>
-          <p>Ascendente</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="triade_ascendente_signo" type="text" placeholder="Signo" />
-            <input formControlName="triade_ascendente_casa" type="number" placeholder="Casa" />
-            <input formControlName="triade_ascendente_planetas" type="text" placeholder="Planetas" />
-          </div>
-          <p>Lua</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="triade_lua_signo" type="text" placeholder="Signo" />
-            <input formControlName="triade_lua_casa" type="number" placeholder="Casa" />
-            <input formControlName="triade_lua_planetas" type="text" placeholder="Planetas" />
-          </div>
-        </div>
+      <form [formGroup]="astroForm" class="pillar-form" novalidate>
+        <app-form-index [secoes]="secoes" rotulo="Seções da Astrologia" />
 
-        <hr class="opacity-30 mt-3" />
-        <p>Casas Importantes</p>
-        <div class="pl-5 grid gap-3">
-          <p>Meio do Céu (Missão)</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="meio_ceu_signo" type="text" placeholder="Signo" />
-            <input formControlName="meio_ceu_casa" type="number" placeholder="Casa" />
-            <input formControlName="meio_ceu_planetas" type="text" placeholder="Planetas" />
-          </div>
-          <p>Dinheiro</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="dinheiro_signo" type="text" placeholder="Signo" />
-            <input formControlName="dinheiro_casa" type="number" placeholder="Casa" />
-            <input formControlName="dinheiro_planetas" type="text" placeholder="Planetas" />
-          </div>
-          <p>Comunicação</p>
-          <div class="grid grid-cols-3 gap-3">
-            <input formControlName="comunicacao_signo" type="text" placeholder="Signo" />
-            <input formControlName="comunicacao_casa" type="number" placeholder="Casa" />
-            <input formControlName="comunicacao_planetas" type="text" placeholder="Planetas" />
-          </div>
-        </div>
+        @for (tabela of tabelas; track tabela.id) {
+          <fieldset [id]="tabela.id" class="form-section" formGroupName="pontos">
+            <legend>{{ tabela.titulo }}</legend>
+            <div
+              class="entry-table"
+              style="--entry-cols: 8rem minmax(0, 1.2fr) minmax(0, 0.6fr) minmax(0, 1.4fr)"
+            >
+              <div class="entry-row entry-head" aria-hidden="true">
+                <span></span>
+                <span>Signo</span>
+                <span>Casa <small>De 1 a 12</small></span>
+                <span>Planetas <small>Opcional, separe por vírgula</small></span>
+              </div>
+              @for (ponto of tabela.pontos; track ponto.chave) {
+                <div class="entry-row" [formGroupName]="ponto.chave">
+                  <span class="entry-row-name">{{ ponto.rotulo }}</span>
+                  <div class="entry-cell" data-col="Signo">
+                    <app-field [label]="ponto.rotulo + ', signo'" hideLabel>
+                      <select formControlName="signo">
+                        <option value="">Escolha o signo</option>
+                        @for (signo of signos; track signo) {
+                          <option [value]="signo">{{ signo }}</option>
+                        }
+                      </select>
+                    </app-field>
+                  </div>
+                  <div class="entry-cell" data-col="Casa" data-hint="De 1 a 12">
+                    <app-field [label]="ponto.rotulo + ', casa'" hideLabel>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="12"
+                        formControlName="casa"
+                      />
+                    </app-field>
+                  </div>
+                  <div
+                    class="entry-cell"
+                    data-col="Planetas"
+                    data-hint="Opcional. Separe por vírgula, ex.: Vênus, Marte"
+                  >
+                    <app-field [label]="ponto.rotulo + ', planetas'" hideLabel optional>
+                      <input
+                        type="text"
+                        formControlName="planetas"
+                        placeholder="Ex.: Vênus, Marte"
+                      />
+                    </app-field>
+                  </div>
+                </div>
+              }
+            </div>
+          </fieldset>
+        }
 
-        <hr class="opacity-30 mt-3" />
-        <p>Elementos</p>
-        <div class="grid grid-cols-2 gap-3">
-          <input formControlName="elementos_fogo" type="number" placeholder="Fogo" />
-          <input formControlName="elementos_terra" type="number" placeholder="Terra" />
-          <input formControlName="elementos_ar" type="number" placeholder="Ar" />
-          <input formControlName="elementos_agua" type="number" placeholder="Água" />
-        </div>
+        <fieldset id="astro-elementos" class="form-section">
+          <legend>Elementos</legend>
+          <div class="form-grid">
+            <app-field label="Fogo"
+              ><input formControlName="elementos_fogo" type="number"
+            /></app-field>
+            <app-field label="Terra"
+              ><input formControlName="elementos_terra" type="number"
+            /></app-field>
+            <app-field label="Ar"><input formControlName="elementos_ar" type="number" /></app-field>
+            <app-field label="Água"
+              ><input formControlName="elementos_agua" type="number"
+            /></app-field>
+          </div>
+        </fieldset>
 
-        <app-icon-text-button
-          [disabled]="!astroForm.valid"
-          (click)="saveAstrologyData()"
-          icon="plus"
-          text="Salvar Dados"
-          class="bg-primary text-white rounded-xl w-full"
-          align="center"
-        ></app-icon-text-button>
-        @if (isEditing()) {
+        <div class="form-actions">
+          <app-form-pending [pendencias]="envio.pendencias()" />
           <app-icon-text-button
             type="button"
-            (click)="cancelEdit()"
-            icon="arrow-left"
-            text="Cancelar"
-            class="bg-white text-primary rounded-xl w-full"
+            (click)="salvar()"
+            icon="plus"
+            text="Salvar dados da Astrologia"
+            class="bg-primary text-white rounded-xl w-full"
             align="center"
           ></app-icon-text-button>
-        }
+          @if (isEditing()) {
+            <app-icon-text-button
+              type="button"
+              (click)="cancelEdit()"
+              icon="arrow-left"
+              text="Cancelar"
+              class="bg-white text-primary rounded-xl w-full"
+              align="center"
+            ></app-icon-text-button>
+          }
+        </div>
       </form>
     }
   }
