@@ -1,18 +1,21 @@
 import { Component, inject, input } from '@angular/core';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
-import { DnaTitleCard } from '../../shared/cards/dna-title-card/dna-title-card';
-import { DnaDescriptionCard } from "../../shared/cards/dna-description-card/dna-description-card";
+import { PageBand } from '../../shared/headers/page-band/page-band';
+import { faixaDoPilar } from '../faixa-do-pilar';
+import { DnaDescriptionCard } from '../../shared/cards/dna-description-card/dna-description-card';
 import { Router, RouterOutlet } from '@angular/router';
-import { UserPanelFooter } from "../../shared/footers/user-panel-footer/user-panel-footer";
+import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
 
 @Component({
   selector: 'app-astrology',
-  imports: [UserPanelHeader, DnaTitleCard, DnaDescriptionCard, RouterOutlet, UserPanelFooter],
+  imports: [PageBand, UserPanelHeader, DnaDescriptionCard, RouterOutlet, UserPanelFooter],
   templateUrl: './astrology.html',
   styleUrl: './astrology.scss',
 })
 export class Astrology {
   userId = input.required<string>();
+  /** Faixa compacta: pilar, nome da pessoa e voltar (spec 011). */
+  protected readonly faixa = faixaDoPilar(() => this.userId());
   router = inject(Router);
 
   descriptionHtml() {
