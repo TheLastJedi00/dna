@@ -1,0 +1,13 @@
+<label class="field-label" [class.sr-only]="hideLabel()" [attr.for]="controlId()">
+  {{ label() }}
+  @if (optional()) {
+    <span class="field-optional">(opcional)</span>
+  }
+</label>
+@if (hint()) {
+  <p class="field-hint" [id]="hintId">{{ hint() }}</p>
+}
+<ng-content />
+@if (erro(); as mensagem) {
+  <p class="field-error" [id]="errorId" role="alert">{{ mensagem }}</p>
+}

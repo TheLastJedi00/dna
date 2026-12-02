@@ -483,3 +483,281 @@ $secondary-color: #826a3c;
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+// ---------------------------------------------------------------------------
+// Formulários longos dos pilares (spec 011, Estratégias 2 e 6). Referência
+// visual: .claude/specs/011 - Rebranding de Formulários/preview.html.
+// ---------------------------------------------------------------------------
+
+// Radio e checkbox não são "campo": a regra base de input acima não vale.
+@layer base {
+  input:is([type='radio'], [type='checkbox']) {
+    min-height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    accent-color: var(--color-primary);
+  }
+}
+
+.pillar-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+// Uma seção do formulário, com a legenda no tom dos títulos.
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 1rem;
+
+  > legend {
+    float: left; // tira a legenda da borda e a põe no fluxo
+    width: 100%;
+    margin-bottom: 0.25rem;
+    padding: 0;
+    font-family: 'Merriweather', serif;
+    font-size: 1.05rem;
+    color: var(--color-secondary);
+  }
+
+  > legend + * {
+    clear: both;
+  }
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Valores preenchidos por outro campo (tipo áurico, ângulo): leitura, não
+// input esmaecido.
+.derived {
+  display: grid;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--control-radius);
+  background: var(--color-surface-linen);
+}
+
+@media (min-width: 640px) {
+  .derived {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.derived-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.derived-label {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.derived-value {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.derived-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+// Tabela de entrada: grupos repetidos (períodos, pontos astrológicos,
+// ativações). Colunas em `--entry-cols`. No mobile cada linha empilha e cada
+// célula mostra o rótulo da coluna (`data-col`) e a dica (`data-hint`).
+.entry-table {
+  --entry-cols: 7rem repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.entry-row {
+  display: grid;
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+}
+
+.entry-head {
+  display: none;
+}
+
+.entry-row-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-primary);
+}
+
+.entry-cell::before {
+  content: attr(data-col);
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.entry-cell[data-hint]::after {
+  content: attr(data-hint);
+  display: block;
+  order: -1;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.entry-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+@media (max-width: 639.98px) {
+  .entry-row:not(.entry-head) {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
+  }
+}
+
+@media (min-width: 640px) {
+  .entry-row {
+    grid-template-columns: var(--entry-cols);
+  }
+
+  .entry-row-name {
+    align-self: center;
+  }
+
+  .entry-head {
+    display: grid;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text);
+
+    small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .entry-cell::before,
+  .entry-cell[data-hint]::after {
+    display: none;
+  }
+}
+
+// Seletor de 3 estados (grade dos centros): Definido / Indefinido / Aberto.
+.state-picker {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.state-row {
+  display: grid;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 640px) {
+  .state-row {
+    grid-template-columns: 8rem 1fr;
+  }
+}
+
+.state-name {
+  float: left;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.state-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--control-radius);
+  background: rgba(78, 46, 19, 0.08);
+
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: calc(var(--control-radius) - 0.25rem);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    &:hover {
+      background: rgba(78, 46, 19, 0.06);
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label:has(input:checked) {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.state-row.is-missing .state-options {
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+// Botões e resumo de pendências ao fim do formulário.
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-index-item,
+  .state-options label {
+    transition: none;
+  }
+}

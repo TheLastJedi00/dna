@@ -27,9 +27,7 @@
       @default {
         <div>
           <h2 class="text-primary text-xl">{{ userData()?.fullName }}</h2>
-          <p class="text-sm text-muted">
-            {{ userTerm() }} · {{ userData()?.birthPlace }}
-          </p>
+          <p class="text-sm text-muted">{{ userTerm() }} · {{ userData()?.birthPlace }}</p>
           @if (userData()?.businessArea) {
             <p class="text-sm text-muted">{{ userData()?.businessArea }}</p>
           }
@@ -38,13 +36,12 @@
     }
   </section>
 
-  <section
-    class="main-padding bg-white container mx-auto grid grid-cols-1 gap-3 md:grid-cols-2"
-  >
+  <section class="main-padding bg-white container mx-auto grid grid-cols-1 gap-3 md:grid-cols-2">
     <app-dashboard-button
       (action)="openModal.set('human-design')"
       imgSrc="https://i.imgur.com/U4xU7Hj.png"
       title="Desenho Humano"
+      wide
       subtitle="Sua Estratégia Natural"
       description="Preencher dados, gerar e ver a análise."
     ></app-dashboard-button>
@@ -52,6 +49,7 @@
       (action)="openModal.set('numerology')"
       imgSrc="https://i.imgur.com/hYZJdpD.png"
       title="Numerologia"
+      wide
       subtitle="A vibração do destino"
       description="Preencher dados, gerar e ver a análise."
     ></app-dashboard-button>
@@ -59,6 +57,7 @@
       (action)="openModal.set('astrology')"
       imgSrc="https://i.imgur.com/Wh3IKVb.png"
       title="Astrologia"
+      wide
       subtitle="O mapa do sucesso"
       description="Preencher dados, gerar e ver a análise."
     ></app-dashboard-button>
@@ -101,4 +100,3 @@
 >
   <app-perfect-plain-trigger [userId]="userId()"></app-perfect-plain-trigger>
 </app-form-modal>
-
