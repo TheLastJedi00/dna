@@ -181,4 +181,64 @@ describe('HumanDesignForm', () => {
     expect(form().controls.perfil.value).toBe('2/4');
     expect(form().controls.perfil.touched).toBe(false);
   });
+
+  describe('grade dos centros', () => {
+    const centrosGravados = {
+      definidos: 'G, Garganta, Ajna',
+      indefinidos: 'Cabeça, Coração, Sacral, Plexo Solar, Raiz',
+      abertos: 'Baço',
+    };
+
+    it('lê o texto gravado para a grade', () => {
+      component.humanDesignData.set({
+        centros_energeticos: centrosGravados,
+      } as unknown as HumanDesignData);
+      component.startEdit();
+      const centros = form().controls.centros.controls;
+      expect(centros.G.value).toBe('definido');
+      expect(centros['Baço'].value).toBe('aberto');
+      expect(form().controls.centros.valid).toBe(true);
+    });
+
+    it('nome desconhecido deixa o centro sem marcação e com erro', () => {
+      component.humanDesignData.set({
+        centros_energeticos: { ...centrosGravados, abertos: 'Esplênico' },
+      } as unknown as HumanDesignData);
+      component.startEdit();
+      const baco = form().controls.centros.controls['Baço'];
+      expect(baco.value).toBe('');
+      expect(baco.touched).toBe(true);
+      expect(form().controls.centros.valid).toBe(false);
+    });
+
+    it('envia os 3 textos de hoje, na ordem da grade', async () => {
+      form().controls.centros.setValue({
+        Cabeça: 'indefinido',
+        Ajna: 'definido',
+        Garganta: 'definido',
+        G: 'definido',
+        Coração: 'indefinido',
+        Sacral: 'indefinido',
+        'Plexo Solar': 'indefinido',
+        Baço: 'aberto',
+        Raiz: 'indefinido',
+      });
+      await component.saveHumanDesignData();
+      const enviado = hdService.createHumanDesignByUser.calls.mostRecent().args[0];
+      expect(enviado.centros_energeticos).toEqual({
+        definidos: 'Ajna, Garganta, G',
+        indefinidos: 'Cabeça, Coração, Sacral, Plexo Solar, Raiz',
+        abertos: 'Baço',
+      });
+    });
+
+    it('centro sem marcação aparece no resumo de pendências', async () => {
+      await fixture.whenStable();
+      await component.salvar();
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelectorAll('.state-row.is-missing').length).toBe(9);
+      expect(el.querySelector('.form-pending')!.textContent).toContain('Centro Cabeça');
+    });
+  });
 });

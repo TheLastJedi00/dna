@@ -161,17 +161,36 @@
           </div>
         </fieldset>
 
-        <fieldset id="dh-centros" class="form-section">
+        <fieldset id="dh-centros" class="form-section" formGroupName="centros">
           <legend>Centros</legend>
-          <app-field label="Centros definidos" hint="Separe por vírgula, ex.: Garganta, G">
-            <input formControlName="centros_definidos" type="text" />
-          </app-field>
-          <app-field label="Centros indefinidos" hint="Separe por vírgula">
-            <input formControlName="centros_indefinidos" type="text" />
-          </app-field>
-          <app-field label="Centros abertos" hint="Separe por vírgula">
-            <input formControlName="centros_abertos" type="text" />
-          </app-field>
+          <p class="form-hint">Marque cada um dos 9 centros como definido, indefinido ou aberto.</p>
+          <div class="state-picker">
+            @for (centro of centros; track centro; let i = $index) {
+              <fieldset
+                class="state-row"
+                [id]="'dh-centro-' + i"
+                tabindex="-1"
+                [class.is-missing]="centroPendente(centro)"
+                [attr.aria-invalid]="centroPendente(centro) ? 'true' : null"
+                [attr.aria-label]="'Centro ' + centro"
+              >
+                <legend class="state-name">{{ centro }}</legend>
+                <div class="state-options">
+                  @for (estado of estadosCentro; track estado.valor) {
+                    <label>
+                      <input type="radio" [formControlName]="centro" [value]="estado.valor" />
+                      {{ estado.rotulo }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+          </div>
+          @if (centrosPendentes()) {
+            <p class="form-error" role="alert">
+              Marque Definido, Indefinido ou Aberto em cada centro.
+            </p>
+          }
         </fieldset>
 
         <fieldset id="dh-canais" class="form-section">

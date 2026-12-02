@@ -7,6 +7,8 @@ import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button'
 import {
   FormArray,
   FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators,
   ɵInternalFormsSharedModule,
@@ -20,9 +22,12 @@ import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstadoCentro, gradeParaTexto, textoParaGrade } from '../../../core/utils/centros';
 import {
   ANGULOS,
   AUTORIDADES,
+  CENTROS,
+  Centro,
   PERFIS,
   ANGULO_GRUPO_MAP,
   Angulo,
@@ -64,9 +69,18 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
     nao_ser: this.fb.control(''),
     autoridade: this.fb.control('', [Validators.required]),
     perfil: this.fb.control('', [Validators.required]),
-    centros_definidos: this.fb.control('', [Validators.required]),
-    centros_indefinidos: this.fb.control('', [Validators.required]),
-    centros_abertos: this.fb.control('', [Validators.required]),
+    /** Grade dos 9 centros: cada um definido, indefinido ou aberto (spec 011). */
+    centros: new FormGroup(
+      Object.fromEntries(
+        CENTROS.map((c) => [
+          c,
+          new FormControl<EstadoCentro | ''>('', {
+            nonNullable: true,
+            validators: Validators.required,
+          }),
+        ]),
+      ) as Record<Centro, FormControl<EstadoCentro | ''>>,
+    ),
     canais: this.fb.nonNullable.array([
       this.fb.nonNullable.group({
         id: ['', Validators.required],
@@ -94,15 +108,7 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       titulo: 'Autoridade e perfil',
       grupo: [this.dhForm.controls.autoridade, this.dhForm.controls.perfil],
     },
-    {
-      id: 'dh-centros',
-      titulo: 'Centros',
-      grupo: [
-        this.dhForm.controls.centros_definidos,
-        this.dhForm.controls.centros_indefinidos,
-        this.dhForm.controls.centros_abertos,
-      ],
-    },
+    { id: 'dh-centros', titulo: 'Centros', grupo: this.dhForm.controls.centros },
     { id: 'dh-canais', titulo: 'Canais', grupo: this.dhForm.controls.canais },
     {
       id: 'dh-ativacoes',
@@ -133,6 +139,22 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
 
   protected readonly tiposAuricos = TIPOS_AURICOS;
   protected readonly autoridades = AUTORIDADES;
+  protected readonly centros = CENTROS;
+  protected readonly estadosCentro: { valor: EstadoCentro; rotulo: string }[] = [
+    { valor: 'definido', rotulo: 'Definido' },
+    { valor: 'indefinido', rotulo: 'Indefinido' },
+    { valor: 'aberto', rotulo: 'Aberto' },
+  ];
+
+  /** Centro sem marcação depois do blur ou da tentativa de salvar. */
+  protected centroPendente(centro: Centro): boolean {
+    const control = this.dhForm.controls.centros.controls[centro];
+    return control.invalid && control.touched;
+  }
+
+  protected centrosPendentes(): boolean {
+    return this.centros.some((c) => this.centroPendente(c));
+  }
   protected readonly perfis = PERFIS;
   protected readonly quartosDeCruz = QUARTOS_DE_CRUZ;
   protected readonly angulos = ANGULOS;
@@ -239,9 +261,8 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       tipo_aurico: daLista('tipo_aurico'),
       autoridade: daLista('autoridade'),
       perfil: daLista('perfil'),
-      centros_definidos: data.centros_energeticos?.definidos,
-      centros_indefinidos: data.centros_energeticos?.indefinidos,
-      centros_abertos: data.centros_energeticos?.abertos,
+      // Nome não reconhecido deixa o centro sem marcação (e com erro).
+      centros: textoParaGrade(data.centros_energeticos),
       personalidade_sol: String(data.ativacoes?.personalidade?.sol ?? ''),
       personalidade_terra: String(data.ativacoes?.personalidade?.terra ?? ''),
       personalidade_lua: String(data.ativacoes?.personalidade?.lua ?? ''),
@@ -253,6 +274,11 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       portoes: data.encarnacao?.portoes,
       quarto_cruz: daLista('quarto_cruz'),
     });
+    if (data.centros_energeticos) {
+      for (const control of Object.values(this.dhForm.controls.centros.controls)) {
+        if (control.invalid) control.markAsTouched();
+      }
+    }
     for (const campo of Object.keys(listas) as (keyof typeof listas)[]) {
       if (listas[campo][0] && !daLista(campo)) this.dhForm.controls[campo].markAsTouched();
     }
@@ -284,11 +310,7 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
         tema_do_nao_ser: form.nao_ser!,
         autoridade: form.autoridade!,
         perfil: form.perfil!,
-        centros_energeticos: {
-          definidos: form.centros_definidos!,
-          indefinidos: form.centros_indefinidos!,
-          abertos: form.centros_abertos!,
-        },
+        centros_energeticos: gradeParaTexto(form.centros),
         ativacoes: {
           personalidade: {
             sol: Number(form.personalidade_sol),
