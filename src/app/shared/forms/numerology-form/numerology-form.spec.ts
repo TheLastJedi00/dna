@@ -233,7 +233,7 @@ describe('NumerologyForm', () => {
       'Ano pessoal',
       'Extras',
     ]);
-    expect(el.textContent).toContain('2060 a em diante, número 8');
+    expect(el.textContent).toContain('2060 em diante, número 8');
     expect(el.textContent).toContain('de 13/08/2025 até 12/08/2026');
     expect(el.textContent).toContain('1, 2');
   });

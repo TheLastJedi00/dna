@@ -48,4 +48,10 @@ describe('mensagemDoErro (spec 011)', () => {
     ];
     for (const e of erros) expect(mensagemDoErro(e)).not.toMatch(/inválid/i);
   });
+
+  it('com max do input e inteiroEntre juntos, mostra a faixa inteira', () => {
+    expect(
+      mensagemDoErro({ max: { max: 12, actual: 13 }, inteiroEntre: { min: 1, max: 12 } }),
+    ).toBe('Use um número inteiro de 1 a 12.');
+  });
 });

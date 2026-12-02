@@ -57,7 +57,8 @@
               @for (elemento of elementos; track elemento[0]) {
                 <div>
                   <dt>{{ elemento[1] }}</dt>
-                  <dd>{{ elementoLido(elemento[0]) }} planetas</dd>
+                  @let n = elementoLido(elemento[0]);
+                  <dd>{{ n }} {{ n === 1 ? 'planeta' : 'planetas' }}</dd>
                 </div>
               }
             </dl>

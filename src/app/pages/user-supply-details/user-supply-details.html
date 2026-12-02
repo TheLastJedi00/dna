@@ -1,102 +1,91 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="min-h-screen pt-header gradient-primary-to-secondary-85">
-  <section class="main-padding bg-white container mx-auto grid gap-3">
-    <div class="flex justify-between items-center">
-      <h1 class="font-merriweather text-xl text-secondary">Informações de Usuários</h1>
-      <app-icon-text-button
-        icon="arrow-left"
-        text="Voltar"
-        (click)="router.navigate(['dna-management'])"
-      ></app-icon-text-button>
-    </div>
-    @switch (user.status()) {
-      @case ('loading') {
-        <div class="flex flex-col gap-2" role="status" aria-busy="true">
-          <span class="sr-only">Carregando dados do usuário…</span>
-          <app-skeleton width="min(18rem, 70%)" height="1.75rem" radius="0.375rem" />
-          <app-skeleton width="min(12rem, 50%)" height="1rem" radius="0.375rem" />
-        </div>
-      }
-      @case ('error') {
-        <app-load-error
-          title="Não foi possível carregar os dados do usuário"
-          [message]="user.error() ?? ''"
-          (retry)="user.load()"
-        />
-      }
-      @default {
-        <div>
-          <h2 class="text-primary text-xl">{{ userData()?.fullName }}</h2>
-          <p class="text-sm text-muted">{{ userTerm() }} · {{ userData()?.birthPlace }}</p>
-          @if (userData()?.businessArea) {
-            <p class="text-sm text-muted">{{ userData()?.businessArea }}</p>
-          }
-        </div>
+<main class="pt-header">
+  <app-welcome-band [greeting]="userTerm()" [name]="nomeNaFaixa()" [compact]="true">
+    <button bandTop type="button" class="band-back" (click)="router.navigate(['dna-management'])">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="m15 5-7 7 7 7" />
+      </svg>
+      Análises do DNA
+    </button>
+    @if (userData(); as u) {
+      <p class="band-text">Nascimento em {{ local() }}</p>
+      @if (u.businessArea) {
+        <p class="band-text">{{ u.businessArea }}</p>
       }
     }
-  </section>
+  </app-welcome-band>
 
-  <section class="main-padding bg-white container mx-auto grid grid-cols-1 gap-3 md:grid-cols-2">
-    <app-dashboard-button
-      (action)="openModal.set('human-design')"
-      imgSrc="https://i.imgur.com/U4xU7Hj.png"
-      title="Desenho Humano"
-      wide
-      subtitle="Sua Estratégia Natural"
-      description="Preencher dados, gerar e ver a análise."
-    ></app-dashboard-button>
-    <app-dashboard-button
-      (action)="openModal.set('numerology')"
-      imgSrc="https://i.imgur.com/hYZJdpD.png"
-      title="Numerologia"
-      wide
-      subtitle="A vibração do destino"
-      description="Preencher dados, gerar e ver a análise."
-    ></app-dashboard-button>
-    <app-dashboard-button
-      (action)="openModal.set('astrology')"
-      imgSrc="https://i.imgur.com/Wh3IKVb.png"
-      title="Astrologia"
-      wide
-      subtitle="O mapa do sucesso"
-      description="Preencher dados, gerar e ver a análise."
-    ></app-dashboard-button>
-    <app-dashboard-button
-      (action)="openModal.set('perfect-plain')"
-      imgSrc="https://i.imgur.com/ji8gc9V.png"
-      title="Plano Perfeito"
-      subtitle="Síntese dos 3 pilares"
-      description="Requer os 3 pilares preenchidos; gera e vê o plano único."
-    ></app-dashboard-button>
-  </section>
+  <div class="panel-body">
+    @if (user.status() === 'error') {
+      <app-load-error
+        title="Não foi possível carregar os dados do usuário"
+        [message]="user.error() ?? ''"
+        (retry)="user.load()"
+      />
+    }
+
+    <section aria-labelledby="ficha-pilares">
+      <h1 id="ficha-pilares" class="section-title">Pilares</h1>
+      <p class="section-lead">
+        Abra um pilar para preencher os dados do mapa, gerar a análise ou revisar o que já foi
+        salvo.
+      </p>
+      <div class="map">
+        @for (pilar of pilares; track pilar.chave) {
+          <app-map-row
+            [title]="pilar.titulo"
+            [kicker]="pilar.kicker"
+            [imgSrc]="pilar.imagem"
+            [status]="rotuloStatus(pilar.chave)"
+            [statusTone]="tomStatus(pilar.chave)"
+            (action)="openModal.set(pilar.chave)"
+          />
+        }
+      </div>
+
+      <button type="button" class="plan" (click)="openModal.set('perfect-plain')">
+        <span class="joins" aria-hidden="true">
+          @for (pilar of pilares; track pilar.chave) {
+            <img [src]="pilar.imagem" alt="" />
+          }
+        </span>
+        <span class="plan-text">
+          <span class="plan-title">Plano Perfeito</span>
+          <span class="plan-description">
+            A síntese dos três pilares. Gere quando os três tiverem dados salvos.
+          </span>
+          <span class="plan-go">Abrir o Plano Perfeito</span>
+        </span>
+      </button>
+    </section>
+  </div>
 </main>
 <app-user-panel-footer></app-user-panel-footer>
 
 <app-form-modal
   [isOpen]="openModal() === 'human-design'"
   title="Desenho Humano"
-  (close)="openModal.set(null)"
+  wide
+  (close)="fechar()"
 >
   <app-human-design-form></app-human-design-form>
 </app-form-modal>
-<app-form-modal
-  [isOpen]="openModal() === 'numerology'"
-  title="Numerologia"
-  (close)="openModal.set(null)"
->
+<app-form-modal [isOpen]="openModal() === 'numerology'" title="Numerologia" wide (close)="fechar()">
   <app-numerology-form [nascimento]="userData()?.birthDate"></app-numerology-form>
 </app-form-modal>
-<app-form-modal
-  [isOpen]="openModal() === 'astrology'"
-  title="Astrologia"
-  (close)="openModal.set(null)"
->
+<app-form-modal [isOpen]="openModal() === 'astrology'" title="Astrologia" wide (close)="fechar()">
   <app-astrology-form></app-astrology-form>
 </app-form-modal>
 <app-form-modal
   [isOpen]="openModal() === 'perfect-plain'"
   title="Plano Perfeito"
-  (close)="openModal.set(null)"
+  (close)="fechar()"
 >
   <app-perfect-plain-trigger [userId]="userId()"></app-perfect-plain-trigger>
 </app-form-modal>

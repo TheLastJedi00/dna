@@ -1,9 +1,6 @@
-
-
+// Balão da citação, na borda e no raio dos painéis (spec 011, só tokens).
 .message-bubble {
-    box-shadow: 0px 3px 5px rgba(128, 128, 128, 0.2);
-    padding: 1em;
-    border-radius: 20px;
-    border: 2px solid rgba(128, 128, 128, 0.2);
+  padding: 1em;
+  border: 1px solid rgba(154, 139, 120, 0.4);
+  border-radius: 1.125rem;
 }
-

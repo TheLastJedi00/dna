@@ -1,0 +1,43 @@
+// Tópico como linha do painel (spec 011, Estratégia 5), no lugar do cartão
+// com sombra: o painel .map dá o fundo branco e as divisórias.
+:host {
+  display: block;
+  border-top: 1px solid rgba(154, 139, 120, 0.3);
+}
+
+:host(:first-child) {
+  border-top: 0;
+}
+
+.topic-row {
+  padding: 1.25rem 1.25rem 1.4rem;
+}
+
+.topic-title {
+  margin: 0 0 0.6rem;
+  font-family: 'Merriweather', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.topic-items {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 70ch;
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  line-height: 1.6;
+  color: var(--color-text);
+
+  li::marker {
+    color: var(--color-secondary);
+  }
+}
+
+@media (min-width: 1024px) {
+  .topic-row {
+    padding: 1.5rem 2rem 1.75rem;
+  }
+}

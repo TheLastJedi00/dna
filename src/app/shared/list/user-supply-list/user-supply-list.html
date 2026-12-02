@@ -1,25 +1,26 @@
-<section class="p-3">
-  @switch (list.status()) {
-    @case ('loading') {
-      <app-skeleton-list variant="row" [count]="8" />
-    }
-    @case ('error') {
-      <app-load-error
-        title="Não foi possível carregar os usuários"
-        [message]="list.error() ?? ''"
-        (retry)="list.load()"
-      />
-    }
-    @default {
-      @for (user of usersList(); track user.id ?? $index) {
-        <app-user-supply-item
-          (click)="router.navigate([`user-supply/${user.id}`])"
-          [userData]="user"
-          [index]="$index + 1"
-        ></app-user-supply-item>
-      } @empty {
-        <p class="py-6 text-center text-muted">Nenhum usuário ativo encontrado.</p>
-      }
+@switch (list.status()) {
+  @case ('loading') {
+    <app-skeleton-list [count]="8" />
+  }
+  @case ('error') {
+    <app-load-error
+      title="Não foi possível carregar os usuários"
+      [message]="list.error() ?? ''"
+      (retry)="list.load()"
+    />
+  }
+  @default {
+    @if (usersList().length) {
+      <div class="map">
+        @for (user of usersList(); track user.id ?? $index) {
+          <app-user-supply-item
+            [userData]="user"
+            (select)="router.navigate([`user-supply/${user.id}`])"
+          ></app-user-supply-item>
+        }
+      </div>
+    } @else {
+      <p class="py-6 text-center text-muted">Nenhum usuário ativo encontrado.</p>
     }
   }
-</section>
+}

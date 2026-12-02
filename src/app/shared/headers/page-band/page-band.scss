@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.page-band {
+  padding: 1.25rem 1.25rem 1.75rem;
+  background: var(--color-primary);
+  color: var(--color-surface-muted);
+}
+
+.page-band-content {
+  max-width: 64rem;
+}
+
+.page-band-title {
+  margin: 0;
+  font-family: 'Merriweather', serif;
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.page-band-name {
+  margin: 0.15rem 0 0;
+  font-family: 'Style Script', cursive;
+  font-size: clamp(2.25rem, 8vw, 3.25rem);
+  line-height: 1;
+  color: var(--color-surface-linen);
+  overflow-wrap: anywhere;
+}
+
+// Texto projetado (frase de apoio).
+.page-band-content ::ng-deep .band-text {
+  max-width: 52ch;
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--color-surface-muted);
+}
+
+@media (min-width: 1024px) {
+  .page-band {
+    padding: 1.75rem 10rem 2.25rem;
+  }
+}

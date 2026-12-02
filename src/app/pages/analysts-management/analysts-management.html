@@ -1,17 +1,11 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header gradient-primary-to-secondary-85 min-h-[80vh]">
-  <section class="main-padding container mx-auto bg-white">
-    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
-      <h1 class="text-xl font-merriweather text-primary">Gerir Analistas</h1>
-      <app-icon-text-button
-        icon="arrow-left"
-        text="Voltar"
-        (click)="router.navigate(['dashboard'])"
-      ></app-icon-text-button>
-    </div>
-
+<main class="pt-header">
+  <app-page-band titulo="Analistas" voltarPara="/dashboard" voltarTexto="Início">
+    <p class="band-text">Cadastre Analistas e veja quais usuários cada um acompanha.</p>
+  </app-page-band>
+  <section class="panel-body">
     <!-- Controles: novo Analista, busca e filtro de status (empilham no mobile) -->
-    <div class="mt-4 grid gap-3 md:grid-cols-[1fr_1.5fr_auto] md:items-center">
+    <div class="grid gap-3 md:grid-cols-[1fr_1.5fr_auto] md:items-end">
       <app-analyst-form
         [analyst]="editing()"
         [open]="isFormOpen()"
@@ -20,12 +14,9 @@
         (modalClosed)="onFormClosed()"
       ></app-analyst-form>
 
-      <input
-        type="search"
-        placeholder="Buscar por nome"
-        [ngModel]="search()"
-        (ngModelChange)="onSearchChange($event)"
-      />
+      <app-field label="Buscar por nome">
+        <input type="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" />
+      </app-field>
 
       <div class="segmented" role="group" aria-label="Filtrar por status">
         <button
@@ -61,7 +52,7 @@
     <div class="mt-3 min-h-[55vh]">
       @switch (list.status()) {
         @case ('loading') {
-          <app-skeleton-list [count]="pageSize()" gridClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
+          <app-skeleton-list [count]="pageSize()" />
         }
         @case ('error') {
           <app-load-error
