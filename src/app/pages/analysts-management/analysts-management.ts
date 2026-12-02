@@ -1,15 +1,14 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PageBand } from '../../shared/headers/page-band/page-band';
+import { Field } from '../../shared/forms/field/field';
 import { Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
 import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
 import { IconTextButton } from '../../shared/buttons/icon-text-button/icon-text-button';
 import { AnalystList } from '../../shared/list/analyst-list/analyst-list';
-import {
-  AnalystForm,
-  AnalystFormValue,
-} from '../../shared/forms/analyst-form/analyst-form';
+import { AnalystForm, AnalystFormValue } from '../../shared/forms/analyst-form/analyst-form';
 import { AnalystDetailsModal } from '../../shared/modal/analyst-details-modal/analyst-details-modal';
 import { loadState } from '../../core/utils/load-state';
 import { SkeletonList } from '../../shared/feedback/skeleton-list/skeleton-list';
@@ -39,6 +38,8 @@ import { UserStatusFilter } from '../../core/models/userdata.model';
     SkeletonList,
     LoadError,
     FormsModule,
+    PageBand,
+    Field,
   ],
   templateUrl: './analysts-management.html',
 })

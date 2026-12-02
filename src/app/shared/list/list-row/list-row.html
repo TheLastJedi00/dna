@@ -1,0 +1,27 @@
+<button type="button" class="list-row" (click)="action.emit()">
+  <span class="list-row-text">
+    <span class="list-row-title">{{ title() }}</span>
+    @if (meta()) {
+      <span class="list-row-meta">{{ meta() }}</span>
+    }
+  </span>
+  @if (status()) {
+    <span
+      class="status-badge"
+      [class.is-saved]="statusTone() === 'saved'"
+      [class.is-done]="statusTone() === 'done'"
+      [class.is-off]="statusTone() === 'off'"
+      >{{ status() }}</span
+    >
+  }
+  <svg
+    class="chev"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    aria-hidden="true"
+  >
+    <path d="m9 5 7 7-7 7" />
+  </svg>
+</button>

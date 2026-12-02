@@ -1,5 +1,7 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PageBand } from '../../shared/headers/page-band/page-band';
+import { Field } from '../../shared/forms/field/field';
 import { Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
@@ -34,6 +36,8 @@ import { LoadError } from '../../shared/feedback/load-error/load-error';
     SkeletonList,
     LoadError,
     FormsModule,
+    PageBand,
+    Field,
   ],
   templateUrl: './management.html',
   styleUrl: './management.scss',
@@ -49,7 +53,7 @@ export class Management implements OnInit {
    * template genérico); demais tipos mantêm o formato antigo.
    */
   readonly pageTitle = computed(() =>
-    this.type() === 'users' ? 'Gerenciar usuários' : `Gerir de ${this.type()}`,
+    this.type() === 'users' ? 'Usuários' : `Gerir de ${this.type()}`,
   );
 
   /** Leitura da página atual: skeleton enquanto carrega, erro inline se falhar. */
