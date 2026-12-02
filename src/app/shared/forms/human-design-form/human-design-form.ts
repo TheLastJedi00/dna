@@ -42,7 +42,13 @@ import {
 } from '../../../core/models/human-design.constants';
 
 /** Registro como pode vir da API: documentos antigos podem não ter algum grupo. */
-type Parcial<T> = { [K in keyof T]?: T[K] extends object ? Parcial<T[K]> : T[K] };
+type Parcial<T> = {
+  [K in keyof T]?: T[K] extends readonly unknown[]
+    ? T[K]
+    : T[K] extends object
+      ? Parcial<T[K]>
+      : T[K];
+};
 
 @Component({
   selector: 'app-human-design-form',

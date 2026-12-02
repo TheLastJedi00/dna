@@ -99,7 +99,7 @@
           <section class="data-section" aria-labelledby="dh-ler-canais">
             <h3 id="dh-ler-canais">Canais</h3>
             <dl class="data-list">
-              @for (canal of dh.canais; track canal.id) {
+              @for (canal of dh.canais ?? []; track canal.id) {
                 <div>
                   <dt>{{ canal.id }}</dt>
                   <dd>{{ canal.nome }}</dd>
