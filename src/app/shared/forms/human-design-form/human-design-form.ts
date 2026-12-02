@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Field } from '../field/field';
 import { FormIndex, FormSection } from '../form-index/form-index';
 import { FormPending } from '../form-pending/form-pending';
@@ -22,6 +22,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { Parcial } from '../../../core/models/parcial';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstadoCentro, gradeParaTexto, textoParaGrade } from '../../../core/utils/centros';
 import {
@@ -62,6 +63,10 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly hdService = inject(HumanDesignService);
   readonly humanDesignData = signal<HumanDesignData | null>(null);
+  /** Leitura dos dados salvos, sem supor que todo grupo existe. */
+  protected readonly leitura = computed(
+    () => this.humanDesignData() as Parcial<HumanDesignData> | null,
+  );
 
   protected dhForm = this.fb.nonNullable.group({
     tipo_aurico: this.fb.control('', [Validators.required]),

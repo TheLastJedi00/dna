@@ -809,6 +809,30 @@ $secondary-color: #826a3c;
   }
 }
 
+// Subtítulo dentro de uma seção (listas dos extras da Numerologia).
+.form-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+// Caixa "em diante" no último período da Numerologia.
+.em-diante {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  cursor: pointer;
+
+  input {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
 // Botões e resumo de pendências ao fim do formulário.
 .form-actions {
   display: flex;
