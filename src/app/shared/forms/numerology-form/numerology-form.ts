@@ -40,6 +40,7 @@ import {
 import { FormIndex, FormSection } from '../form-index/form-index';
 import { FormPending } from '../form-pending/form-pending';
 import { FormSubmit } from '../form-pending/form-submit';
+import { marcarInvalidosPreenchidos } from '../field/marcar-invalidos';
 
 type NumeroControl = FormControl<number | null>;
 
@@ -338,18 +339,7 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
     }
 
     // Valor gravado fora da regra aparece já com o erro (spec 011, Estratégia 4).
-    this.marcarInvalidos(this.numForm);
-  }
-
-  private marcarInvalidos(control: AbstractControl): void {
-    if (control instanceof FormControl) {
-      if (control.invalid && control.value !== null && control.value !== '')
-        control.markAsTouched();
-      return;
-    }
-    Object.values(
-      (control as unknown as { controls: Record<string, AbstractControl> }).controls,
-    ).forEach((c) => this.marcarInvalidos(c));
+    marcarInvalidosPreenchidos(this.numForm);
   }
 
   private fillNumberArray(array: FormArray, values?: number[]) {
