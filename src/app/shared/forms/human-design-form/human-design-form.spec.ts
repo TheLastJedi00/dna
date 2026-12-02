@@ -166,4 +166,19 @@ describe('HumanDesignForm', () => {
     expect(form().controls.nao_ser.value).toBe('Decepção');
     expect(form().controls.grupo_de_destino.value).toBe('Pessoal');
   });
+
+  it('valor gravado fora da lista aparece vazio e com erro', () => {
+    component.humanDesignData.set({
+      tipo_aurico: 'Projetora',
+      autoridade: 'Plexo Solar',
+      perfil: '2/4',
+      encarnacao: { angulo: 'Ângulo Direito', quarto_de_cruz: 'Quarto 9' },
+    } as unknown as HumanDesignData);
+    component.startEdit();
+    expect(form().controls.autoridade.value).toBe('');
+    expect(form().controls.autoridade.touched).toBe(true);
+    expect(form().controls.quarto_cruz.value).toBe('');
+    expect(form().controls.perfil.value).toBe('2/4');
+    expect(form().controls.perfil.touched).toBe(false);
+  });
 });

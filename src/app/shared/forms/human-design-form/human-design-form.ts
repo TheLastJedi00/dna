@@ -22,6 +22,8 @@ import { PillarFormBase } from '../pillar-form.base';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ANGULOS,
+  AUTORIDADES,
+  PERFIS,
   ANGULO_GRUPO_MAP,
   Angulo,
   QUARTOS_DE_CRUZ,
@@ -130,6 +132,8 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   protected readonly envio = new FormSubmit();
 
   protected readonly tiposAuricos = TIPOS_AURICOS;
+  protected readonly autoridades = AUTORIDADES;
+  protected readonly perfis = PERFIS;
   protected readonly quartosDeCruz = QUARTOS_DE_CRUZ;
   protected readonly angulos = ANGULOS;
 
@@ -217,10 +221,24 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
 
     // Aura, energia, palavra-chave, estratégia, assinatura, não-ser e grupo de
     // destino não vêm do registro: o tipo áurico e o ângulo os derivam.
+    // Valor gravado fora da lista aparece vazio e com erro, para a pessoa
+    // escolher (spec 011, Estratégia 4).
+    const listas = {
+      tipo_aurico: [data.tipo_aurico, TIPOS_AURICOS],
+      autoridade: [data.autoridade, AUTORIDADES],
+      perfil: [data.perfil, PERFIS],
+      angulo: [data.encarnacao?.angulo, ANGULOS],
+      quarto_cruz: [data.encarnacao?.quarto_de_cruz, QUARTOS_DE_CRUZ],
+    } as const;
+    const daLista = (campo: keyof typeof listas) => {
+      const [valor, lista] = listas[campo];
+      return (lista as readonly string[]).includes(valor ?? '') ? valor! : '';
+    };
+
     this.dhForm.patchValue({
-      tipo_aurico: data.tipo_aurico,
-      autoridade: data.autoridade,
-      perfil: data.perfil,
+      tipo_aurico: daLista('tipo_aurico'),
+      autoridade: daLista('autoridade'),
+      perfil: daLista('perfil'),
       centros_definidos: data.centros_energeticos?.definidos,
       centros_indefinidos: data.centros_energeticos?.indefinidos,
       centros_abertos: data.centros_energeticos?.abertos,
@@ -230,11 +248,14 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       desenho_sol: String(data.ativacoes?.desenho?.sol ?? ''),
       desenho_terra: String(data.ativacoes?.desenho?.terra ?? ''),
       desenho_lua: String(data.ativacoes?.desenho?.lua ?? ''),
-      angulo: data.encarnacao?.angulo,
+      angulo: daLista('angulo'),
       cruz: data.encarnacao?.cruz,
       portoes: data.encarnacao?.portoes,
-      quarto_cruz: data.encarnacao?.quarto_de_cruz,
+      quarto_cruz: daLista('quarto_cruz'),
     });
+    for (const campo of Object.keys(listas) as (keyof typeof listas)[]) {
+      if (listas[campo][0] && !daLista(campo)) this.dhForm.controls[campo].markAsTouched();
+    }
   }
 
   /** Salvar: só envia sem pendências (spec 011). */

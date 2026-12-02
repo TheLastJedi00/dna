@@ -143,10 +143,20 @@
           <legend>Autoridade e perfil</legend>
           <div class="form-grid">
             <app-field label="Autoridade">
-              <input formControlName="autoridade" type="text" />
+              <select formControlName="autoridade">
+                <option value="">Escolha a autoridade</option>
+                @for (autoridade of autoridades; track autoridade) {
+                  <option [value]="autoridade">{{ autoridade }}</option>
+                }
+              </select>
             </app-field>
-            <app-field label="Perfil" hint="Ex.: 2/4">
-              <input formControlName="perfil" type="text" />
+            <app-field label="Perfil">
+              <select formControlName="perfil">
+                <option value="">Escolha o perfil</option>
+                @for (perfil of perfis; track perfil) {
+                  <option [value]="perfil">{{ perfil }}</option>
+                }
+              </select>
             </app-field>
           </div>
         </fieldset>
