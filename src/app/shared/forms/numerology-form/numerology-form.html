@@ -203,21 +203,50 @@
           </fieldset>
         }
 
-        <fieldset id="num-ano-pessoal" class="form-section">
+        <fieldset id="num-ano-pessoal" class="form-section" formGroupName="ano_pessoal">
           <legend>Ano pessoal</legend>
-          <div class="form-grid">
-            <app-field label="Ano atual, número">
-              <input formControlName="ano_atual_numero" type="number" />
-            </app-field>
-            <app-field label="Ano atual, validade">
-              <input formControlName="ano_atual_validade" type="text" />
-            </app-field>
-            <app-field label="Próximo ano, número">
-              <input formControlName="ano_proximo_numero" type="number" />
-            </app-field>
-            <app-field label="Próximo ano, validade">
-              <input formControlName="ano_proximo_validade" type="text" />
-            </app-field>
+          <p class="form-hint">
+            O período vai de um aniversário até a véspera do seguinte.
+            @if (nascimento()) {
+              As datas já vêm sugeridas pela data de nascimento; ajuste se precisar.
+            }
+          </p>
+          <div
+            class="entry-table"
+            style="--entry-cols: 7rem minmax(0, 0.7fr) repeat(2, minmax(0, 1fr))"
+          >
+            <div class="entry-row entry-head" aria-hidden="true">
+              <span></span>
+              <span>Número <small>De 1 a 9</small></span>
+              <span>De</span>
+              <span>Até <small>Até 1 ano depois</small></span>
+            </div>
+            @for (ano of anosPessoais; track ano.chave) {
+              <div class="entry-row" [formGroupName]="ano.chave">
+                <span class="entry-row-name">{{ ano.rotulo }}</span>
+                <div class="entry-cell" data-col="Número" data-hint="De 1 a 9">
+                  <app-field [label]="ano.rotulo + ', número'" hideLabel>
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="9"
+                      formControlName="numero"
+                    />
+                  </app-field>
+                </div>
+                <div class="entry-cell" data-col="De">
+                  <app-field [label]="ano.rotulo + ', de'" hideLabel>
+                    <input type="date" formControlName="de" />
+                  </app-field>
+                </div>
+                <div class="entry-cell" data-col="Até" data-hint="Até 1 ano depois">
+                  <app-field [label]="ano.rotulo + ', até'" hideLabel>
+                    <input type="date" formControlName="ate" />
+                  </app-field>
+                </div>
+              </div>
+            }
           </div>
         </fieldset>
 

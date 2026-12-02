@@ -122,4 +122,60 @@ describe('NumerologyForm', () => {
       expect(numService.createNumerologyByUser).not.toHaveBeenCalled();
     });
   });
+
+  describe('ano pessoal (spec 011, decisão 10)', () => {
+    const ano = () => form().controls.ano_pessoal.controls;
+
+    it('sugere De e Até pelo aniversário', async () => {
+      const hoje = new Date();
+      const nascimento = `1990-01-01`;
+      fixture.componentRef.setInput('nascimento', nascimento);
+      await fixture.whenStable();
+      const y = hoje.getFullYear();
+      expect(ano().atual.getRawValue()).toEqual(
+        jasmine.objectContaining({ de: `${y}-01-01`, ate: `${y}-12-31` }),
+      );
+      expect(ano().proximo.getRawValue()).toEqual(
+        jasmine.objectContaining({ de: `${y + 1}-01-01`, ate: `${y + 1}-12-31` }),
+      );
+    });
+
+    it('não sobrescreve o que já foi preenchido', async () => {
+      ano().atual.patchValue({ de: '2025-08-13', ate: '2026-08-12' });
+      fixture.componentRef.setInput('nascimento', '1990-01-01');
+      await fixture.whenStable();
+      expect(ano().atual.controls.de.value).toBe('2025-08-13');
+    });
+
+    it('"Até" depois do "De" e antes de 1 ano', () => {
+      ano().atual.patchValue({ de: '2026-08-12', ate: '2027-08-12' });
+      expect(ano().atual.controls.ate.hasError('periodoAnoPessoal')).toBe(true);
+      ano().atual.controls.de.setValue('2026-08-13');
+      expect(ano().atual.controls.ate.valid).toBe(true);
+    });
+
+    it('grava "de dd/mm/aaaa até dd/mm/aaaa"', async () => {
+      ano().atual.patchValue({ numero: 2, de: '2025-08-13', ate: '2026-08-12' });
+      ano().proximo.patchValue({ numero: 3, de: '2026-08-13', ate: '2027-08-12' });
+      await component.saveNumerologyData();
+      const enviado = numService.createNumerologyByUser.calls.mostRecent().args[0];
+      expect(enviado.ano_pessoal).toEqual({
+        atual: { numero: 2, validade: 'de 13/08/2025 até 12/08/2026' },
+        proximo: { numero: 3, validade: 'de 13/08/2026 até 12/08/2027' },
+      });
+    });
+
+    it('na reedição lê o período de volta; texto antigo fica vazio com erro', () => {
+      component.numerologyData.set({
+        ano_pessoal: {
+          atual: { numero: 2, validade: 'de 13/08/2025 até 12/08/2026' },
+          proximo: { numero: 3, validade: 'até 12/08/27' },
+        },
+      } as unknown as NumerologyData);
+      component.startEdit();
+      expect(ano().atual.getRawValue()).toEqual({ numero: 2, de: '2025-08-13', ate: '2026-08-12' });
+      expect(ano().proximo.controls.de.value).toBe('');
+      expect(ano().proximo.controls.de.touched).toBe(true);
+    });
+  });
 });

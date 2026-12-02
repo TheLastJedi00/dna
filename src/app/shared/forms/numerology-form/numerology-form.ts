@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import {
@@ -20,7 +20,13 @@ import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
 import { Field } from '../field/field';
-import { fimDoPeriodo, inteiroEntre } from '../field/validators';
+import { ateDoPeriodo, fimDoPeriodo, inteiroEntre } from '../field/validators';
+import {
+  anoDoAniversarioAtual,
+  formatarPeriodo,
+  lerPeriodo,
+  sugerirPeriodo,
+} from '../../../core/utils/periodo-ano-pessoal';
 import { FormIndex, FormSection } from '../form-index/form-index';
 import { FormPending } from '../form-pending/form-pending';
 import { FormSubmit } from '../form-pending/form-submit';
@@ -83,6 +89,11 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly numService = inject(NumerologyService);
   readonly numerologyData = signal<NumerologyData | null>(null);
+  /**
+   * Data de nascimento do usuário (vem da página, que já a carrega): sugere o
+   * período do ano pessoal, de aniversário a aniversário (spec 011).
+   */
+  readonly nascimento = input<string | null | undefined>(null);
 
   protected readonly EM_DIANTE = EM_DIANTE;
   protected readonly perfilCampos = PERFIL;
@@ -99,10 +110,10 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
     desafios: this.periodos(GRUPOS[1].linhas, GRUPOS[1].faixa),
     momentos_decisivos: this.periodos(GRUPOS[2].linhas, GRUPOS[2].faixa),
 
-    ano_atual_numero: this.fb.control<number | null>(null, [Validators.required]),
-    ano_atual_validade: this.fb.control('', [Validators.required]),
-    ano_proximo_numero: this.fb.control<number | null>(null, [Validators.required]),
-    ano_proximo_validade: this.fb.control('', [Validators.required]),
+    ano_pessoal: this.fb.nonNullable.group({
+      atual: this.anoPessoal(),
+      proximo: this.anoPessoal(),
+    }),
 
     respostas_subconscientes: this.fb.control<number | null>(null, [Validators.required]),
     tendencias_ocultas: this.fb.nonNullable.array([
@@ -121,16 +132,7 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
       titulo: g.titulo,
       grupo: this.numForm.controls[g.chave],
     })),
-    {
-      id: 'num-ano-pessoal',
-      titulo: 'Ano pessoal',
-      grupo: [
-        this.numForm.controls.ano_atual_numero,
-        this.numForm.controls.ano_atual_validade,
-        this.numForm.controls.ano_proximo_numero,
-        this.numForm.controls.ano_proximo_validade,
-      ],
-    },
+    { id: 'num-ano-pessoal', titulo: 'Ano pessoal', grupo: this.numForm.controls.ano_pessoal },
     {
       id: 'num-extras',
       titulo: 'Extras',
@@ -157,6 +159,51 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
           .subscribe(() => linha.controls.fim.updateValueAndValidity());
       }
     }
+    // "Até" depende do "De".
+    for (const ano of Object.values(this.numForm.controls.ano_pessoal.controls)) {
+      ano.controls.de.valueChanges
+        .pipe(this.destroyRef)
+        .subscribe(() => ano.controls.ate.updateValueAndValidity());
+    }
+    // A data de nascimento pode chegar depois do formulário abrir.
+    effect(() => {
+      const nascimento = this.nascimento();
+      untracked(() => this.sugerirAnoPessoal(nascimento));
+    });
+  }
+
+  /** Número de 1 a 9 e o período, como duas datas (`aaaa-mm-dd`). */
+  private anoPessoal() {
+    return this.fb.nonNullable.group({
+      numero: this.numero(FAIXAS.anoPessoal),
+      de: this.fb.nonNullable.control('', Validators.required),
+      ate: this.fb.nonNullable.control('', [Validators.required, ateDoPeriodo]),
+    });
+  }
+
+  protected readonly anosPessoais = [
+    { chave: 'atual', rotulo: 'Ano atual' },
+    { chave: 'proximo', rotulo: 'Próximo ano' },
+  ] as const;
+
+  /**
+   * Preenche os períodos vazios pelo aniversário: o atual começa no último
+   * aniversário e o próximo, um ano depois. Não mexe no que já está preenchido.
+   */
+  private sugerirAnoPessoal(nascimento: string | null | undefined): void {
+    const ano = anoDoAniversarioAtual(nascimento);
+    if (ano === null) return;
+    const { atual, proximo } = this.numForm.controls.ano_pessoal.controls;
+    (
+      [
+        [atual, ano],
+        [proximo, ano + 1],
+      ] as const
+    ).forEach(([grupo, deQueAno]) => {
+      if (grupo.controls.de.value || grupo.controls.ate.value) return;
+      const sugestao = sugerirPeriodo(nascimento, deQueAno);
+      if (sugestao) grupo.patchValue(sugestao);
+    });
   }
 
   private numero([min, max]: readonly [number, number]): NumeroControl {
@@ -247,10 +294,16 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
       desafios: periodos(data.desafios, GRUPOS[1].linhas),
       momentos_decisivos: periodos(data.momentos_decisivos, GRUPOS[2].linhas),
 
-      ano_atual_numero: data.ano_pessoal?.atual?.numero,
-      ano_atual_validade: data.ano_pessoal?.atual?.validade,
-      ano_proximo_numero: data.ano_pessoal?.proximo?.numero,
-      ano_proximo_validade: data.ano_pessoal?.proximo?.validade,
+      ano_pessoal: {
+        atual: {
+          numero: data.ano_pessoal?.atual?.numero ?? null,
+          ...(lerPeriodo(data.ano_pessoal?.atual?.validade) ?? { de: '', ate: '' }),
+        },
+        proximo: {
+          numero: data.ano_pessoal?.proximo?.numero ?? null,
+          ...(lerPeriodo(data.ano_pessoal?.proximo?.validade) ?? { de: '', ate: '' }),
+        },
+      },
 
       respostas_subconscientes: data.extras?.respostas_subconscientes,
     });
@@ -258,6 +311,13 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
     // FormArrays reconstruídos: a quantidade de itens varia por usuário.
     this.fillNumberArray(this.tendenciasOcultas, data.extras?.tendencias_ocultas);
     this.fillNumberArray(this.numerosFavoraveis, data.extras?.numeros_favoraveis);
+
+    // Validade que não é um período: datas vazias, já com o erro.
+    for (const qual of ['atual', 'proximo'] as const) {
+      if (data.ano_pessoal?.[qual]?.validade && !lerPeriodo(data.ano_pessoal[qual].validade)) {
+        this.numForm.controls.ano_pessoal.controls[qual].markAllAsTouched();
+      }
+    }
 
     // Valor gravado fora da regra aparece já com o erro (spec 011, Estratégia 4).
     this.marcarInvalidos(this.numForm);
@@ -308,8 +368,14 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
         desafios: periodos(form.desafios),
         momentos_decisivos: periodos(form.momentos_decisivos),
         ano_pessoal: {
-          atual: { numero: form.ano_atual_numero!, validade: form.ano_atual_validade! },
-          proximo: { numero: form.ano_proximo_numero!, validade: form.ano_proximo_validade! },
+          atual: {
+            numero: form.ano_pessoal.atual.numero!,
+            validade: formatarPeriodo(form.ano_pessoal.atual),
+          },
+          proximo: {
+            numero: form.ano_pessoal.proximo.numero!,
+            validade: formatarPeriodo(form.ano_pessoal.proximo),
+          },
         },
         extras: {
           tendencias_ocultas: form.tendencias_ocultas as number[],

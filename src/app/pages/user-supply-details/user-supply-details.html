@@ -84,7 +84,7 @@
   title="Numerologia"
   (close)="openModal.set(null)"
 >
-  <app-numerology-form></app-numerology-form>
+  <app-numerology-form [nascimento]="userData()?.birthDate"></app-numerology-form>
 </app-form-modal>
 <app-form-modal
   [isOpen]="openModal() === 'astrology'"
