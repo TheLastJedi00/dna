@@ -100,5 +100,24 @@ describe('LoginForm', () => {
       expect(el().querySelector('[role="alert"]')?.textContent).toContain('Sem conexão');
     });
   });
-});
 
+  describe('campos (spec 011)', () => {
+    it('e-mail fora do formato mostra o erro no campo e não tenta entrar', async () => {
+      const el: HTMLElement = fixture.nativeElement;
+      const email = el.querySelector('#login-email') as HTMLInputElement;
+      email.value = 'ana@';
+      email.dispatchEvent(new Event('input'));
+      email.dispatchEvent(new Event('blur'));
+      await fixture.whenStable();
+      expect(el.querySelector('.field-error')!.textContent).toContain('nome@exemplo.com');
+      expect(email.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('entrar sem preencher marca os dois campos', async () => {
+      const el: HTMLElement = fixture.nativeElement;
+      el.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      expect(el.querySelectorAll('.field-error').length).toBe(2);
+    });
+  });
+});
