@@ -284,4 +284,36 @@ describe('HumanDesignForm', () => {
       ]);
     });
   });
+
+  it('o bloco de leitura mostra as seções do formulário em lista de definição', async () => {
+    const status = TestBed.inject(DnaStatusService) as unknown as {
+      getStatusByUserId: () => unknown;
+    };
+    status.getStatusByUserId = () => of({ human_design: true });
+    hdService.getByUserId.and.returnValue(
+      of({
+        tipo_aurico: 'Projetora',
+        autoridade: 'Ego',
+        perfil: '2/4',
+        centros_energeticos: { definidos: 'G', indefinidos: '', abertos: '' },
+        canais: [{ id: '10-20', nome: 'Despertar' }],
+      } as unknown as HumanDesignData),
+    );
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const titulos = Array.from(el.querySelectorAll('.data-section h3')).map((h) =>
+      h.textContent!.trim(),
+    );
+    expect(titulos).toEqual([
+      'Tipo',
+      'Autoridade e perfil',
+      'Centros',
+      'Canais',
+      'Ativações',
+      'Encarnação',
+    ]);
+    expect(el.querySelector('.data-list dd')!.textContent).toContain('Projetora');
+    expect(el.textContent).toContain('Nenhum');
+  });
 });

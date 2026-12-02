@@ -32,45 +32,128 @@
             ></app-icon-text-button>
           </div>
         }
-        <div>
-          <p><b>Aura:</b> {{ humanDesignData()?.aura }}</p>
-          <p><b>Energia:</b> {{ humanDesignData()?.energia }}</p>
-          <p><b>Palavra Chave:</b> {{ humanDesignData()?.palavra_chave }}</p>
-          <p><b>Estratégia:</b> {{ humanDesignData()?.estrategia }}</p>
-          <p><b>Assinatura:</b> {{ humanDesignData()?.assinatura }}</p>
-          <p><b>Tema do Não-Ser:</b> {{ humanDesignData()?.tema_do_nao_ser }}</p>
-          <p><b>Autoridade:</b> {{ humanDesignData()?.autoridade }}</p>
-          <p><b>Perfil:</b> {{ humanDesignData()?.perfil }}</p>
-          <p><b>Canais:</b></p>
-          @for (canal of humanDesignData()?.canais; track canal.id) {
-            <p>{{ canal.id }}: {{ canal.nome }}</p>
-          }
-
-          <div class="border-t border-black/70">
-            <p><b>Centros:</b></p>
-            <p><b>Definidos:</b> {{ humanDesignData()?.centros_energeticos?.definidos }}</p>
-            <p><b>Indefinidos:</b> {{ humanDesignData()?.centros_energeticos?.indefinidos }}</p>
-            <p><b>Abertos:</b> {{ humanDesignData()?.centros_energeticos?.abertos }}</p>
-          </div>
-          <div class="border-t border-black/70">
-            <p><b>Ativações da Personalidade:</b></p>
-            <p><b>Sol:</b> {{ humanDesignData()?.ativacoes?.personalidade?.sol }}</p>
-            <p><b>Terra:</b> {{ humanDesignData()?.ativacoes?.personalidade?.terra }}</p>
-            <p><b>Lua:</b> {{ humanDesignData()?.ativacoes?.personalidade?.lua }}</p>
-            <p><b>Ativações do Desenho:</b></p>
-            <p><b>Sol:</b> {{ humanDesignData()?.ativacoes?.desenho?.sol }}</p>
-            <p><b>Terra:</b> {{ humanDesignData()?.ativacoes?.desenho?.terra }}</p>
-            <p><b>Lua:</b> {{ humanDesignData()?.ativacoes?.desenho?.lua }}</p>
-          </div>
-          <div class="border-t border-black/70">
-            <p><b>Encarnação:</b></p>
-            <p><b>Ângulo:</b> {{ humanDesignData()?.encarnacao?.angulo }}</p>
-            <p><b>Grupo de Destino:</b> {{ humanDesignData()?.encarnacao?.grupo_de_destino }}</p>
-            <p><b>Cruz:</b> {{ humanDesignData()?.encarnacao?.cruz }}</p>
-            <p><b>Portões:</b> {{ humanDesignData()?.encarnacao?.portoes }}</p>
-            <p><b>Quarto de Cruz:</b> {{ humanDesignData()?.encarnacao?.quarto_de_cruz }}</p>
-          </div>
-        </div>
+        @if (humanDesignData(); as dh) {
+          <section class="data-section" aria-labelledby="dh-ler-tipo">
+            <h3 id="dh-ler-tipo">Tipo</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Tipo áurico</dt>
+                <dd>{{ dh.tipo_aurico }}</dd>
+              </div>
+              <div>
+                <dt>Aura</dt>
+                <dd>{{ dh.aura }}</dd>
+              </div>
+              <div>
+                <dt>Energia</dt>
+                <dd>{{ dh.energia }}</dd>
+              </div>
+              <div>
+                <dt>Palavra-chave</dt>
+                <dd>{{ dh.palavra_chave }}</dd>
+              </div>
+              <div>
+                <dt>Estratégia</dt>
+                <dd>{{ dh.estrategia }}</dd>
+              </div>
+              <div>
+                <dt>Assinatura</dt>
+                <dd>{{ dh.assinatura }}</dd>
+              </div>
+              <div>
+                <dt>Tema do não-ser</dt>
+                <dd>{{ dh.tema_do_nao_ser }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-autoridade">
+            <h3 id="dh-ler-autoridade">Autoridade e perfil</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Autoridade</dt>
+                <dd>{{ dh.autoridade }}</dd>
+              </div>
+              <div>
+                <dt>Perfil</dt>
+                <dd>{{ dh.perfil }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-centros">
+            <h3 id="dh-ler-centros">Centros</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Definidos</dt>
+                <dd>{{ dh.centros_energeticos?.definidos || 'Nenhum' }}</dd>
+              </div>
+              <div>
+                <dt>Indefinidos</dt>
+                <dd>{{ dh.centros_energeticos?.indefinidos || 'Nenhum' }}</dd>
+              </div>
+              <div>
+                <dt>Abertos</dt>
+                <dd>{{ dh.centros_energeticos?.abertos || 'Nenhum' }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-canais">
+            <h3 id="dh-ler-canais">Canais</h3>
+            <dl class="data-list">
+              @for (canal of dh.canais; track canal.id) {
+                <div>
+                  <dt>{{ canal.id }}</dt>
+                  <dd>{{ canal.nome }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-ativacoes">
+            <h3 id="dh-ler-ativacoes">Ativações</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Personalidade</dt>
+                <dd>
+                  Sol {{ dh.ativacoes?.personalidade?.sol }}, Terra
+                  {{ dh.ativacoes?.personalidade?.terra }}, Lua
+                  {{ dh.ativacoes?.personalidade?.lua }}
+                </dd>
+              </div>
+              <div>
+                <dt>Desenho</dt>
+                <dd>
+                  Sol {{ dh.ativacoes?.desenho?.sol }}, Terra {{ dh.ativacoes?.desenho?.terra }},
+                  Lua
+                  {{ dh.ativacoes?.desenho?.lua }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-encarnacao">
+            <h3 id="dh-ler-encarnacao">Encarnação</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Ângulo</dt>
+                <dd>{{ dh.encarnacao?.angulo }}</dd>
+              </div>
+              <div>
+                <dt>Grupo de destino</dt>
+                <dd>{{ dh.encarnacao?.grupo_de_destino }}</dd>
+              </div>
+              <div>
+                <dt>Cruz</dt>
+                <dd>{{ dh.encarnacao?.cruz }}</dd>
+              </div>
+              <div>
+                <dt>Portões</dt>
+                <dd>{{ dh.encarnacao?.portoes }}</dd>
+              </div>
+              <div>
+                <dt>Quarto de cruz</dt>
+                <dd>{{ dh.encarnacao?.quarto_de_cruz }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
         <app-icon-text-button
           (click)="startEdit()"
           icon="pencil"
