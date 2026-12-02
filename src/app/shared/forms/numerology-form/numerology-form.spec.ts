@@ -205,4 +205,36 @@ describe('NumerologyForm', () => {
       expect(form().controls.numeros_favoraveis.at(0).valid).toBe(true);
     });
   });
+
+  it('o bloco de leitura mostra as seções do formulário', async () => {
+    const status = TestBed.inject(DnaStatusService) as unknown as {
+      getStatusByUserId: () => unknown;
+    };
+    status.getStatusByUserId = () => of({ numerology: true });
+    numService.getByUserId.and.returnValue(
+      of({
+        perfil: { motivacao: 1 },
+        ciclos_de_vida: [{ inicio: 2060, fim: 'em diante', numero: 8 }],
+        ano_pessoal: { atual: { numero: 2, validade: 'de 13/08/2025 até 12/08/2026' } },
+        extras: { tendencias_ocultas: [1, 2] },
+      } as unknown as NumerologyData),
+    );
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const titulos = Array.from(el.querySelectorAll('.data-section h3')).map((h) =>
+      h.textContent!.trim(),
+    );
+    expect(titulos).toEqual([
+      'Perfil',
+      'Ciclos de vida',
+      'Desafios',
+      'Momentos decisivos',
+      'Ano pessoal',
+      'Extras',
+    ]);
+    expect(el.textContent).toContain('2060 a em diante, número 8');
+    expect(el.textContent).toContain('de 13/08/2025 até 12/08/2026');
+    expect(el.textContent).toContain('1, 2');
+  });
 });

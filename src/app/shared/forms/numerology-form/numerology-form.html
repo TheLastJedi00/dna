@@ -32,63 +32,66 @@
             ></app-icon-text-button>
           </div>
         }
-        <div>
-          <p><b>Motivação:</b> {{ numerologyData()?.perfil?.motivacao }}</p>
-          <p><b>Impressão:</b> {{ numerologyData()?.perfil?.impressao }}</p>
-          <p><b>Expressão:</b> {{ numerologyData()?.perfil?.expressao }}</p>
-          <p><b>Destino:</b> {{ numerologyData()?.perfil?.destino }}</p>
-          <p><b>Missão:</b> {{ numerologyData()?.perfil?.missao }}</p>
-          <p><b>Data Natalícia:</b> {{ numerologyData()?.perfil?.data_natalicia }}</p>
-          <p><b>Número Psíquico:</b> {{ numerologyData()?.perfil?.numero_psiquico }}</p>
-          <p><b>Talento Oculto:</b> {{ numerologyData()?.perfil?.talento_oculto }}</p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Ciclos de Vida:</b></p>
-          @for (ciclo of numerologyData()?.ciclos_de_vida; track $index) {
-            <p>
-              <b>Ciclo {{ $index + 1 }}:</b> Início: {{ ciclo.inicio }} | Fim: {{ ciclo.fim }} |
-              Número: {{ ciclo.numero }}
-            </p>
+        @if (leitura(); as num) {
+          <section class="data-section" aria-labelledby="num-ler-perfil">
+            <h3 id="num-ler-perfil">Perfil</h3>
+            <dl class="data-list">
+              @for (campo of perfilCampos; track campo[0]) {
+                <div>
+                  <dt>{{ campo[1] }}</dt>
+                  <dd>{{ num.perfil?.[campo[0]] }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+          @for (grupo of grupos; track grupo.chave) {
+            <section class="data-section" [attr.aria-labelledby]="'num-ler-' + grupo.chave">
+              <h3 [id]="'num-ler-' + grupo.chave">{{ grupo.titulo }}</h3>
+              <dl class="data-list">
+                @for (periodo of num[grupo.chave] ?? []; track $index) {
+                  <div>
+                    <dt>{{ grupo.linha }} {{ $index + 1 }}</dt>
+                    <dd>{{ periodo.inicio }} a {{ periodo.fim }}, número {{ periodo.numero }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
           }
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Desafios:</b></p>
-          @for (desafio of numerologyData()?.desafios; track $index) {
-            <p>
-              <b>Desafio {{ $index + 1 }}:</b> Início: {{ desafio.inicio }} | Fim:
-              {{ desafio.fim }} | Número: {{ desafio.numero }}
-            </p>
-          }
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Momentos Decisivos:</b></p>
-          @for (momento of numerologyData()?.momentos_decisivos; track $index) {
-            <p>
-              <b>Momento {{ $index + 1 }}:</b> Início: {{ momento.inicio }} | Fim:
-              {{ momento.fim }} | Número: {{ momento.numero }}
-            </p>
-          }
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Ano Pessoal:</b></p>
-          <p>
-            <b>Atual:</b> Número: {{ numerologyData()?.ano_pessoal?.atual?.numero }} | Validade:
-            {{ numerologyData()?.ano_pessoal?.atual?.validade }}
-          </p>
-          <p>
-            <b>Próximo:</b> Número: {{ numerologyData()?.ano_pessoal?.proximo?.numero }} | Validade:
-            {{ numerologyData()?.ano_pessoal?.proximo?.validade }}
-          </p>
-        </div>
-        <div class="border-t border-black/70">
-          <p><b>Extras:</b></p>
-          <p><b>Tendências Ocultas:</b> {{ numerologyData()?.extras?.tendencias_ocultas }}</p>
-          <p>
-            <b>Respostas Subconscientes:</b>
-            {{ numerologyData()?.extras?.respostas_subconscientes }}
-          </p>
-          <p><b>Números Favoráveis:</b> {{ numerologyData()?.extras?.numeros_favoraveis }}</p>
-        </div>
+          <section class="data-section" aria-labelledby="num-ler-ano">
+            <h3 id="num-ler-ano">Ano pessoal</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Ano atual</dt>
+                <dd>
+                  {{ num.ano_pessoal?.atual?.numero }}, {{ num.ano_pessoal?.atual?.validade }}
+                </dd>
+              </div>
+              <div>
+                <dt>Próximo ano</dt>
+                <dd>
+                  {{ num.ano_pessoal?.proximo?.numero }}, {{ num.ano_pessoal?.proximo?.validade }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="num-ler-extras">
+            <h3 id="num-ler-extras">Extras</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Respostas subconscientes</dt>
+                <dd>{{ num.extras?.respostas_subconscientes }}</dd>
+              </div>
+              <div>
+                <dt>Tendências ocultas</dt>
+                <dd>{{ (num.extras?.tendencias_ocultas ?? []).join(', ') || 'Nenhuma' }}</dd>
+              </div>
+              <div>
+                <dt>Números favoráveis</dt>
+                <dd>{{ (num.extras?.numeros_favoraveis ?? []).join(', ') || 'Nenhum' }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
         <app-icon-text-button
           (click)="startEdit()"
           icon="pencil"

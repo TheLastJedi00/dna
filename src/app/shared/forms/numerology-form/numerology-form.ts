@@ -1,4 +1,13 @@
-import { Component, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import {
@@ -19,6 +28,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { Parcial } from '../../../core/models/parcial';
 import { Field } from '../field/field';
 import { ateDoPeriodo, fimDoPeriodo, inteiroEntre } from '../field/validators';
 import {
@@ -89,6 +99,10 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly numService = inject(NumerologyService);
   readonly numerologyData = signal<NumerologyData | null>(null);
+  /** Leitura dos dados salvos, sem supor que todo grupo existe. */
+  protected readonly leitura = computed(
+    () => this.numerologyData() as Parcial<NumerologyData> | null,
+  );
   /**
    * Data de nascimento do usuário (vem da página, que já a carrega): sugere o
    * período do ano pessoal, de aniversário a aniversário (spec 011).

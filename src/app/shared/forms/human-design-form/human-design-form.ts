@@ -22,6 +22,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { Parcial } from '../../../core/models/parcial';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstadoCentro, gradeParaTexto, textoParaGrade } from '../../../core/utils/centros';
 import {
@@ -40,15 +41,6 @@ import {
   TIPO_AURICO_MAP,
   TipoAurico,
 } from '../../../core/models/human-design.constants';
-
-/** Registro como pode vir da API: documentos antigos podem não ter algum grupo. */
-type Parcial<T> = {
-  [K in keyof T]?: T[K] extends readonly unknown[]
-    ? T[K]
-    : T[K] extends object
-      ? Parcial<T[K]>
-      : T[K];
-};
 
 @Component({
   selector: 'app-human-design-form',
