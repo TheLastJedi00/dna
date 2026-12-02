@@ -809,6 +809,14 @@ $secondary-color: #826a3c;
   }
 }
 
+// Subtítulo dentro de uma seção (listas dos extras da Numerologia).
+.form-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 // Caixa "em diante" no último período da Numerologia.
 .em-diante {
   display: inline-flex;

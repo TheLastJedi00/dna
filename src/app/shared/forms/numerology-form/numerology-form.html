@@ -252,15 +252,29 @@
 
         <fieldset id="num-extras" class="form-section">
           <legend>Extras</legend>
-          <app-field label="Respostas subconscientes">
-            <input formControlName="respostas_subconscientes" type="number" />
+          <app-field label="Respostas subconscientes" hint="De 2 a 9">
+            <input
+              formControlName="respostas_subconscientes"
+              type="number"
+              inputmode="numeric"
+              min="2"
+              max="9"
+            />
           </app-field>
 
+          <p class="form-subtitle" id="num-tendencias">Tendências ocultas</p>
+          <p class="form-hint">Um número por campo, de 1 a 99.</p>
           <div formArrayName="tendencias_ocultas" class="grid gap-3">
             @for (tendencia of tendenciasOcultas.controls; track tendencia) {
               <div class="flex gap-3 items-end">
                 <app-field [label]="'Tendência oculta ' + ($index + 1)" class="flex-1">
-                  <input [formControlName]="$index" type="number" />
+                  <input
+                    [formControlName]="$index"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                  />
                 </app-field>
                 <app-icon-text-button
                   (click)="removeTendencia($index)"
@@ -282,11 +296,19 @@
             align="center"
           ></app-icon-text-button>
 
+          <p class="form-subtitle" id="num-favoraveis">Números favoráveis</p>
+          <p class="form-hint">Um número por campo, de 1 a 99.</p>
           <div formArrayName="numeros_favoraveis" class="grid gap-3">
             @for (numero of numerosFavoraveis.controls; track numero) {
               <div class="flex gap-3 items-end">
                 <app-field [label]="'Número favorável ' + ($index + 1)" class="flex-1">
-                  <input [formControlName]="$index" type="number" />
+                  <input
+                    [formControlName]="$index"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                  />
                 </app-field>
                 <app-icon-text-button
                   (click)="removeNumeroFavoravel($index)"

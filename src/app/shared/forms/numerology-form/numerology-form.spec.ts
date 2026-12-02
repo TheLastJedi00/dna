@@ -178,4 +178,31 @@ describe('NumerologyForm', () => {
       expect(ano().proximo.controls.de.touched).toBe(true);
     });
   });
+
+  describe('extras', () => {
+    it('respostas subconscientes de 2 a 9', () => {
+      const respostas = form().controls.respostas_subconscientes;
+      respostas.setValue(1);
+      expect(respostas.hasError('inteiroEntre')).toBe(true);
+      respostas.setValue(9);
+      expect(respostas.valid).toBe(true);
+    });
+
+    it('listas de 1 a 99, inclusive itens adicionados e os da reedição', () => {
+      component.addNumeroFavoravel();
+      const novo = form().controls.numeros_favoraveis.at(1);
+      novo.setValue(100);
+      expect(novo.hasError('inteiroEntre')).toBe(true);
+
+      component.numerologyData.set({
+        extras: { tendencias_ocultas: [1, 120], numeros_favoraveis: [27] },
+      } as unknown as NumerologyData);
+      component.startEdit();
+      const tendencias = form().controls.tendencias_ocultas;
+      expect(tendencias.length).toBe(2);
+      expect(tendencias.at(1).hasError('inteiroEntre')).toBe(true);
+      expect(tendencias.at(1).touched).toBe(true);
+      expect(form().controls.numeros_favoraveis.at(0).valid).toBe(true);
+    });
+  });
 });

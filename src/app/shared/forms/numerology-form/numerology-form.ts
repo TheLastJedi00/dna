@@ -115,13 +115,9 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
       proximo: this.anoPessoal(),
     }),
 
-    respostas_subconscientes: this.fb.control<number | null>(null, [Validators.required]),
-    tendencias_ocultas: this.fb.nonNullable.array([
-      this.fb.control<number | null>(null, [Validators.required]),
-    ]),
-    numeros_favoraveis: this.fb.nonNullable.array([
-      this.fb.control<number | null>(null, [Validators.required]),
-    ]),
+    respostas_subconscientes: this.numero(FAIXAS.respostasSubconscientes),
+    tendencias_ocultas: this.fb.nonNullable.array([this.numeroDaLista()]),
+    numeros_favoraveis: this.fb.nonNullable.array([this.numeroDaLista()]),
   });
 
   /** Seções do índice no topo do formulário (spec 011, Estratégia 2). */
@@ -206,8 +202,16 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
     });
   }
 
-  private numero([min, max]: readonly [number, number]): NumeroControl {
-    return this.fb.control<number | null>(null, [Validators.required, inteiroEntre(min, max)]);
+  private numero(
+    [min, max]: readonly [number, number],
+    valor: number | null = null,
+  ): NumeroControl {
+    return this.fb.control<number | null>(valor, [Validators.required, inteiroEntre(min, max)]);
+  }
+
+  /** Item das listas de tendências ocultas e números favoráveis: 1 a 99. */
+  private numeroDaLista(valor: number | null = null): NumeroControl {
+    return this.numero(FAIXAS.lista, valor);
   }
 
   /** Linhas de um grupo de períodos; só a última aceita "em diante". */
@@ -249,7 +253,7 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   }
 
   addTendencia() {
-    this.tendenciasOcultas.push(this.fb.control<number | null>(null, [Validators.required]));
+    this.tendenciasOcultas.push(this.numeroDaLista());
   }
 
   removeTendencia(index: number) {
@@ -257,7 +261,7 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   }
 
   addNumeroFavoravel() {
-    this.numerosFavoraveis.push(this.fb.control<number | null>(null, [Validators.required]));
+    this.numerosFavoraveis.push(this.numeroDaLista());
   }
 
   removeNumeroFavoravel(index: number) {
@@ -337,10 +341,10 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   private fillNumberArray(array: FormArray, values?: number[]) {
     array.clear();
     for (const value of values ?? []) {
-      array.push(this.fb.control<number | null>(value, [Validators.required]));
+      array.push(this.numeroDaLista(value));
     }
     if (array.length === 0) {
-      array.push(this.fb.control<number | null>(null, [Validators.required]));
+      array.push(this.numeroDaLista());
     }
   }
 
