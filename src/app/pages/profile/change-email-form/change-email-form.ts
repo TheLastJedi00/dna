@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, output, signal } from '@ang
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LoginService } from '../../../core/services/login.service';
 import { reauthErrorMessage } from '../../../core/utils/firebase-auth-error';
+import { Field } from '../../../shared/forms/field/field';
 
 /**
  * Alterar e-mail no Meu Perfil (spec 010). O Firebase **só troca o e-mail
@@ -11,7 +12,7 @@ import { reauthErrorMessage } from '../../../core/utils/firebase-auth-error';
  */
 @Component({
   selector: 'app-change-email-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Field],
   templateUrl: './change-email-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

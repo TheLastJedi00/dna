@@ -64,4 +64,12 @@ describe('ChangeEmailForm', () => {
     await submit();
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('Senha atual incorreta.');
   });
+
+  it('e-mail fora do formato: erro no campo, sem chamar o Firebase (spec 011)', async () => {
+    fill('email-new', 'ana@');
+    fill('email-password', 'x');
+    await submit();
+    const campo = el().querySelector('#email-new')!.closest('app-field')!;
+    expect(campo.textContent).toContain('nome@exemplo.com');
+  });
 });
