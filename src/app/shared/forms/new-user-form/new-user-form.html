@@ -23,11 +23,15 @@
       <h3 class="font-merriweather text-center text-secondary text-xl">
         {{ isEditing() ? 'Editar' : 'Adicionar' }} {{ userTerm() }}
       </h3>
-      <input type="text" placeholder="Nome Completo" formControlName="fullName" />
+      <app-field label="Nome completo">
+        <input type="text" formControlName="fullName" autocomplete="off" />
+      </app-field>
 
       <!-- Pronome de tratamento: flexiona a interface e orienta o material gerado -->
       <div class="grid gap-1">
-        <div class="segmented" role="group" aria-label="Pronome de tratamento">
+        <p class="field-group-label" id="new-user-pronoun">Pronome de tratamento</p>
+        <p class="form-hint">Usado para personalizar o material gerado.</p>
+        <div class="segmented" role="group" aria-labelledby="new-user-pronoun">
           <button
             type="button"
             class="segment"
@@ -47,56 +51,44 @@
             Masculino
           </button>
         </div>
-        <span class="info-hint">
-          ℹ️ Usado para personalizar o material gerado com maior precisão
-        </span>
       </div>
 
-      <input
-        type="text"
-        placeholder="Área de atuação da empresa"
-        formControlName="businessArea"
-      />
-      <!--
-        `date` e `time` ignoram o placeholder: sem rótulo visível o campo aparece
-        como "dd/mm/aaaa" solto, sem dizer do que se trata.
-      -->
-      <div class="grid gap-1">
-        <label class="text-sm text-muted" for="birth-date">Data de Nascimento</label>
-        <input id="birth-date" type="date" formControlName="birthDate" />
+      <app-field label="Área de atuação da empresa" optional hint="Ex.: Moda, Consultoria">
+        <input type="text" formControlName="businessArea" />
+      </app-field>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <app-field label="Data de nascimento">
+          <input type="date" formControlName="birthDate" />
+        </app-field>
+        <app-field label="Hora do nascimento" hint="Como na certidão, ex.: 14:30">
+          <input type="time" formControlName="birthTime" />
+        </app-field>
       </div>
-      <div class="grid gap-1">
-        <label class="text-sm text-muted" for="birth-time">Hora do Nascimento</label>
-        <input id="birth-time" type="time" formControlName="birthTime" />
-      </div>
-      <div class="grid gap-3">
-        <hr class="opacity-20" />
-        <label>Local de Nascimento</label>
-        <div class="grid grid-cols-[3fr_1fr] gap-3">
-          <input type="text" placeholder="Cidade" formControlName="birthCity" />
-          <input type="text" placeholder="UF" class="w-[100%]" formControlName="birthUf" />
-        </div>
+      <div class="grid grid-cols-[3fr_1fr] gap-3">
+        <app-field label="Cidade de nascimento">
+          <input type="text" formControlName="birthCity" />
+        </app-field>
+        <app-field label="UF">
+          <select formControlName="birthUf">
+            <option value="">UF</option>
+            @for (uf of ufs; track uf) {
+              <option [value]="uf">{{ uf }}</option>
+            }
+          </select>
+        </app-field>
       </div>
       @if (!isEditing()) {
-        <div class="grid gap-3">
-          <hr class="opacity-20" />
-          <label for="new-user-email">E-mail de acesso</label>
-          <input
-            id="new-user-email"
-            type="email"
-            autocomplete="off"
-            placeholder="email@email.com"
-            formControlName="email"
-          />
-          <p class="invite-note">
-            Não é preciso definir senha. A pessoa vai receber um e-mail para criar a própria
-            senha e entrar.
-          </p>
-        </div>
+        <app-field label="E-mail de acesso" hint="Ex.: nome@exemplo.com">
+          <input type="email" autocomplete="off" formControlName="email" />
+        </app-field>
+        <p class="invite-note">
+          Não é preciso definir senha. A pessoa vai receber um e-mail para criar a própria senha e
+          entrar.
+        </p>
       }
+      <app-form-pending [pendencias]="envio.pendencias()" />
       <div class="grid grid-cols-1 gap-3 mt-1 sm:grid-cols-2">
         <app-icon-text-button
-          [disabled]="createUserForm.invalid"
           type="submit"
           icon="plus"
           [text]="isEditing() ? 'Salvar' : 'Cadastrar e enviar convite'"

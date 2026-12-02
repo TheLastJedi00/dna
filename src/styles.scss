@@ -748,6 +748,14 @@ $secondary-color: #826a3c;
   box-shadow: inset 0 0 0 1px var(--color-danger);
 }
 
+// Rótulo de um grupo de botões (ex.: pronome do cadastro), no tom do app-field.
+.field-group-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 // Dica e erro de um grupo que não é um app-field (ex.: grade dos centros).
 .form-hint {
   margin: 0;
