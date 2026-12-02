@@ -32,45 +32,128 @@
             ></app-icon-text-button>
           </div>
         }
-        <div>
-          <p><b>Aura:</b> {{ humanDesignData()?.aura }}</p>
-          <p><b>Energia:</b> {{ humanDesignData()?.energia }}</p>
-          <p><b>Palavra Chave:</b> {{ humanDesignData()?.palavra_chave }}</p>
-          <p><b>Estratégia:</b> {{ humanDesignData()?.estrategia }}</p>
-          <p><b>Assinatura:</b> {{ humanDesignData()?.assinatura }}</p>
-          <p><b>Tema do Não-Ser:</b> {{ humanDesignData()?.tema_do_nao_ser }}</p>
-          <p><b>Autoridade:</b> {{ humanDesignData()?.autoridade }}</p>
-          <p><b>Perfil:</b> {{ humanDesignData()?.perfil }}</p>
-          <p><b>Canais:</b></p>
-          @for (canal of humanDesignData()?.canais; track canal.id) {
-            <p>{{ canal.id }}: {{ canal.nome }}</p>
-          }
-
-          <div class="border-t border-black/70">
-            <p><b>Centros:</b></p>
-            <p><b>Definidos:</b> {{ humanDesignData()?.centros_energeticos?.definidos }}</p>
-            <p><b>Indefinidos:</b> {{ humanDesignData()?.centros_energeticos?.indefinidos }}</p>
-            <p><b>Abertos:</b> {{ humanDesignData()?.centros_energeticos?.abertos }}</p>
-          </div>
-          <div class="border-t border-black/70">
-            <p><b>Ativações da Personalidade:</b></p>
-            <p><b>Sol:</b> {{ humanDesignData()?.ativacoes?.personalidade?.sol }}</p>
-            <p><b>Terra:</b> {{ humanDesignData()?.ativacoes?.personalidade?.terra }}</p>
-            <p><b>Lua:</b> {{ humanDesignData()?.ativacoes?.personalidade?.lua }}</p>
-            <p><b>Ativações do Desenho:</b></p>
-            <p><b>Sol:</b> {{ humanDesignData()?.ativacoes?.desenho?.sol }}</p>
-            <p><b>Terra:</b> {{ humanDesignData()?.ativacoes?.desenho?.terra }}</p>
-            <p><b>Lua:</b> {{ humanDesignData()?.ativacoes?.desenho?.lua }}</p>
-          </div>
-          <div class="border-t border-black/70">
-            <p><b>Encarnação:</b></p>
-            <p><b>Ângulo:</b> {{ humanDesignData()?.encarnacao?.angulo }}</p>
-            <p><b>Grupo de Destino:</b> {{ humanDesignData()?.encarnacao?.grupo_de_destino }}</p>
-            <p><b>Cruz:</b> {{ humanDesignData()?.encarnacao?.cruz }}</p>
-            <p><b>Portões:</b> {{ humanDesignData()?.encarnacao?.portoes }}</p>
-            <p><b>Quarto de Cruz:</b> {{ humanDesignData()?.encarnacao?.quarto_de_cruz }}</p>
-          </div>
-        </div>
+        @if (humanDesignData(); as dh) {
+          <section class="data-section" aria-labelledby="dh-ler-tipo">
+            <h3 id="dh-ler-tipo">Tipo</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Tipo áurico</dt>
+                <dd>{{ dh.tipo_aurico }}</dd>
+              </div>
+              <div>
+                <dt>Aura</dt>
+                <dd>{{ dh.aura }}</dd>
+              </div>
+              <div>
+                <dt>Energia</dt>
+                <dd>{{ dh.energia }}</dd>
+              </div>
+              <div>
+                <dt>Palavra-chave</dt>
+                <dd>{{ dh.palavra_chave }}</dd>
+              </div>
+              <div>
+                <dt>Estratégia</dt>
+                <dd>{{ dh.estrategia }}</dd>
+              </div>
+              <div>
+                <dt>Assinatura</dt>
+                <dd>{{ dh.assinatura }}</dd>
+              </div>
+              <div>
+                <dt>Tema do não-ser</dt>
+                <dd>{{ dh.tema_do_nao_ser }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-autoridade">
+            <h3 id="dh-ler-autoridade">Autoridade e perfil</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Autoridade</dt>
+                <dd>{{ dh.autoridade }}</dd>
+              </div>
+              <div>
+                <dt>Perfil</dt>
+                <dd>{{ dh.perfil }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-centros">
+            <h3 id="dh-ler-centros">Centros</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Definidos</dt>
+                <dd>{{ dh.centros_energeticos?.definidos || 'Nenhum' }}</dd>
+              </div>
+              <div>
+                <dt>Indefinidos</dt>
+                <dd>{{ dh.centros_energeticos?.indefinidos || 'Nenhum' }}</dd>
+              </div>
+              <div>
+                <dt>Abertos</dt>
+                <dd>{{ dh.centros_energeticos?.abertos || 'Nenhum' }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-canais">
+            <h3 id="dh-ler-canais">Canais</h3>
+            <dl class="data-list">
+              @for (canal of dh.canais; track canal.id) {
+                <div>
+                  <dt>{{ canal.id }}</dt>
+                  <dd>{{ canal.nome }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-ativacoes">
+            <h3 id="dh-ler-ativacoes">Ativações</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Personalidade</dt>
+                <dd>
+                  Sol {{ dh.ativacoes?.personalidade?.sol }}, Terra
+                  {{ dh.ativacoes?.personalidade?.terra }}, Lua
+                  {{ dh.ativacoes?.personalidade?.lua }}
+                </dd>
+              </div>
+              <div>
+                <dt>Desenho</dt>
+                <dd>
+                  Sol {{ dh.ativacoes?.desenho?.sol }}, Terra {{ dh.ativacoes?.desenho?.terra }},
+                  Lua
+                  {{ dh.ativacoes?.desenho?.lua }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section class="data-section" aria-labelledby="dh-ler-encarnacao">
+            <h3 id="dh-ler-encarnacao">Encarnação</h3>
+            <dl class="data-list">
+              <div>
+                <dt>Ângulo</dt>
+                <dd>{{ dh.encarnacao?.angulo }}</dd>
+              </div>
+              <div>
+                <dt>Grupo de destino</dt>
+                <dd>{{ dh.encarnacao?.grupo_de_destino }}</dd>
+              </div>
+              <div>
+                <dt>Cruz</dt>
+                <dd>{{ dh.encarnacao?.cruz }}</dd>
+              </div>
+              <div>
+                <dt>Portões</dt>
+                <dd>{{ dh.encarnacao?.portoes }}</dd>
+              </div>
+              <div>
+                <dt>Quarto de cruz</dt>
+                <dd>{{ dh.encarnacao?.quarto_de_cruz }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
         <app-icon-text-button
           (click)="startEdit()"
           icon="pencil"
@@ -97,119 +180,236 @@
         }
       </div>
     } @else {
-      <form [formGroup]="dhForm" class="grid gap-3 max-w-[400px] text-muted">
-        <select formControlName="tipo_aurico">
-          <option value="" disabled>Tipo Áurico</option>
-          @for (tipo of tiposAuricos; track tipo) {
-            <option [value]="tipo">{{ tipo }}</option>
+      <form [formGroup]="dhForm" class="pillar-form" novalidate>
+        <app-form-index [secoes]="secoes" rotulo="Seções do Desenho Humano" />
+
+        <fieldset id="dh-tipo" class="form-section">
+          <legend>Tipo</legend>
+          <app-field label="Tipo áurico">
+            <select formControlName="tipo_aurico">
+              <option value="">Escolha o tipo áurico</option>
+              @for (tipo of tiposAuricos; track tipo) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+          </app-field>
+          <dl class="derived" aria-live="polite">
+            <div class="derived-item">
+              <dt class="derived-label">Aura</dt>
+              <dd class="derived-value">{{ dhForm.controls.aura.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Energia</dt>
+              <dd class="derived-value">{{ dhForm.controls.energia.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Palavra-chave</dt>
+              <dd class="derived-value">{{ dhForm.controls.palavra_chave.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Estratégia</dt>
+              <dd class="derived-value">{{ dhForm.controls.estrategia.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Assinatura</dt>
+              <dd class="derived-value">{{ dhForm.controls.assinatura.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Tema do não-ser</dt>
+              <dd class="derived-value">{{ dhForm.controls.nao_ser.value || '—' }}</dd>
+            </div>
+            <p class="derived-note">Preenchidos pelo tipo áurico.</p>
+          </dl>
+        </fieldset>
+
+        <fieldset id="dh-autoridade" class="form-section">
+          <legend>Autoridade e perfil</legend>
+          <div class="form-grid">
+            <app-field label="Autoridade">
+              <select formControlName="autoridade">
+                <option value="">Escolha a autoridade</option>
+                @for (autoridade of autoridades; track autoridade) {
+                  <option [value]="autoridade">{{ autoridade }}</option>
+                }
+              </select>
+            </app-field>
+            <app-field label="Perfil">
+              <select formControlName="perfil">
+                <option value="">Escolha o perfil</option>
+                @for (perfil of perfis; track perfil) {
+                  <option [value]="perfil">{{ perfil }}</option>
+                }
+              </select>
+            </app-field>
+          </div>
+        </fieldset>
+
+        <fieldset id="dh-centros" class="form-section" formGroupName="centros">
+          <legend>Centros</legend>
+          <p class="form-hint">Marque cada um dos 9 centros como definido, indefinido ou aberto.</p>
+          <div class="state-picker">
+            @for (centro of centros; track centro; let i = $index) {
+              <fieldset
+                class="state-row"
+                [id]="'dh-centro-' + i"
+                tabindex="-1"
+                [class.is-missing]="centroPendente(centro)"
+                [attr.aria-invalid]="centroPendente(centro) ? 'true' : null"
+                [attr.aria-label]="'Centro ' + centro"
+              >
+                <legend class="state-name">{{ centro }}</legend>
+                <div class="state-options">
+                  @for (estado of estadosCentro; track estado.valor) {
+                    <label>
+                      <input type="radio" [formControlName]="centro" [value]="estado.valor" />
+                      {{ estado.rotulo }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+          </div>
+          @if (centrosPendentes()) {
+            <p class="form-error" role="alert">
+              Marque Definido, Indefinido ou Aberto em cada centro.
+            </p>
           }
-        </select>
-        <input formControlName="aura" type="text" placeholder="Aura" readonly />
-        <input formControlName="energia" type="text" placeholder="Energia" readonly />
-        <input formControlName="palavra_chave" type="text" placeholder="Palavra Chave" readonly />
-        <input formControlName="estrategia" type="text" placeholder="Estratégia" readonly />
-        <input formControlName="assinatura" type="text" placeholder="Assinatura" />
-        <input formControlName="nao_ser" type="text" placeholder="Tema do Não-Ser" />
-        <input formControlName="autoridade" type="text" placeholder="Autoridade" />
-        <input formControlName="perfil" type="text" placeholder="Perfil" />
-        <hr class="opacity-30 mt-3" />
-        <p>Centros Energéticos</p>
-        <input formControlName="centros_definidos" type="text" placeholder="Centros Definidos" />
-        <input formControlName="centros_indefinidos" type="text" placeholder="Centros Indefinidos" />
-        <input formControlName="centros_abertos" type="text" placeholder="Centros Abertos" />
-        <hr class="opacity-30 mt-3" />
-        <p>Canais</p>
-        <div formArrayName="canais" class="grid gap-3">
-          @for (canal of canais.controls; track canal) {
-            <!-- `min-w-0` para o par de inputs poder encolher: sem ele a linha
-                 estourava a largura em 360px. -->
-            <div [formGroupName]="$index" class="flex gap-3 w-full items-start">
-              <div class="flex gap-3 flex-1 min-w-0">
-                <!-- 5.5rem, não 4: o padding do token não deixava "10-10" caber. -->
-                <input formControlName="id" type="text" placeholder="10-10" class="w-[5.5rem] shrink-0" />
-                <input formControlName="nome" type="text" placeholder="Nome do Canal" class="w-full" />
+        </fieldset>
+
+        <fieldset id="dh-canais" class="form-section">
+          <legend>Canais</legend>
+          <div formArrayName="canais" class="grid gap-3">
+            @for (canal of canais.controls; track canal) {
+              <div [formGroupName]="$index" class="flex gap-3 w-full items-end">
+                <div class="grid gap-3 flex-1 min-w-0 sm:grid-cols-[9rem_1fr]">
+                  <app-field
+                    [label]="'Canal ' + ($index + 1) + ', número'"
+                    hint="Os dois portões, ex.: 10-20"
+                    [messages]="{ pattern: 'Use os dois portões separados por hífen, ex.: 10-20.' }"
+                  >
+                    <input formControlName="id" type="text" />
+                  </app-field>
+                  <app-field
+                    [label]="'Canal ' + ($index + 1) + ', nome'"
+                    hint="Ex.: Canal do Despertar"
+                  >
+                    <input formControlName="nome" type="text" />
+                  </app-field>
+                </div>
+                <app-icon-text-button
+                  (click)="removeCanal($index)"
+                  [disabled]="canais.controls.length <= 1"
+                  icon="trash"
+                  text=""
+                  [ariaLabel]="'Remover canal ' + ($index + 1)"
+                  class="bg-danger text-white rounded-xl"
+                ></app-icon-text-button>
               </div>
-              <app-icon-text-button
-                (click)="removeCanal($index)"
-                [disabled]="canais.controls.length <= 1 ? true : false"
-                icon="trash"
-                text=""
-                ariaLabel="Remover canal"
-                class="bg-danger text-white rounded-xl"
-              ></app-icon-text-button>
-            </div>
-          }
-        </div>
-        <app-icon-text-button
-          type="button"
-          (click)="addCanal()"
-          icon="plus"
-          text="Novo Canal"
-          class="text-secondary shadow-sm rounded-xl w-full"
-          align="center"
-        ></app-icon-text-button>
-        <div class="grid gap-3">
-          <p>Ativações</p>
-          <div class="pl-5 grid gap-3">
-            <p>Personalidade</p>
-            <div class="grid grid-cols-3 gap-3">
-              <input formControlName="personalidade_sol" type="text" placeholder="Sol" />
-              <input formControlName="personalidade_terra" type="text" placeholder="Terra" />
-              <input formControlName="personalidade_lua" type="text" placeholder="Lua" />
-            </div>
+            }
           </div>
-          <div class="pl-5 grid gap-3">
-            <p>Desenho</p>
-            <div class="grid grid-cols-3 gap-3">
-              <input formControlName="desenho_sol" type="text" placeholder="Sol" />
-              <input formControlName="desenho_terra" type="text" placeholder="Terra" />
-              <input formControlName="desenho_lua" type="text" placeholder="Lua" />
-            </div>
-          </div>
-          <p>Encarnação</p>
-          <div class="grid grid-cols-2 gap-3">
-            <select formControlName="angulo">
-              <option value="" disabled>Ângulo</option>
-              @for (angulo of angulos; track angulo) {
-                <option [value]="angulo">{{ angulo }}</option>
-              }
-            </select>
-            <input
-              formControlName="grupo_de_destino"
-              type="text"
-              placeholder="Grupo de Destino"
-              readonly
-            />
-
-            <input formControlName="cruz" type="text" placeholder="Cruz" />
-            <input formControlName="portoes" type="text" placeholder="Portões" />
-
-            <select formControlName="quarto_cruz" class="col-span-2">
-              <option value="" disabled>Quarto de Cruz</option>
-              @for (quarto of quartosDeCruz; track quarto) {
-                <option [value]="quarto">{{ quarto }}</option>
-              }
-            </select>
-          </div>
-        </div>
-        <app-icon-text-button
-          [disabled]="!dhForm.valid"
-          (click)="saveHumanDesignData()"
-          icon="plus"
-          text="Salvar Dados"
-          class="bg-primary text-white rounded-xl w-full"
-          align="center"
-        ></app-icon-text-button>
-        @if (isEditing()) {
           <app-icon-text-button
             type="button"
-            (click)="cancelEdit()"
-            icon="arrow-left"
-            text="Cancelar"
-            class="bg-white text-primary rounded-xl w-full"
+            (click)="addCanal()"
+            icon="plus"
+            text="Adicionar canal"
+            class="text-secondary shadow-sm rounded-xl w-full"
             align="center"
           ></app-icon-text-button>
-        }
+        </fieldset>
+
+        <fieldset id="dh-ativacoes" class="form-section">
+          <legend>Ativações</legend>
+          <p class="form-hint">O portão de cada ativação, de 1 a 64.</p>
+          <div class="entry-table" style="--entry-cols: 8rem repeat(3, minmax(0, 1fr))">
+            <div class="entry-row entry-head" aria-hidden="true">
+              <span></span>
+              @for (planeta of planetasAtivacao; track planeta.chave) {
+                <span>{{ planeta.rotulo }}</span>
+              }
+            </div>
+            @for (lado of ladosAtivacao; track lado.chave) {
+              <div class="entry-row">
+                <span class="entry-row-name">{{ lado.rotulo }}</span>
+                @for (planeta of planetasAtivacao; track planeta.chave) {
+                  <div class="entry-cell" [attr.data-col]="planeta.rotulo">
+                    <app-field [label]="lado.rotulo + ', ' + planeta.rotulo" hideLabel>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="64"
+                        [formControlName]="lado.chave + '_' + planeta.chave"
+                      />
+                    </app-field>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset id="dh-encarnacao" class="form-section">
+          <legend>Encarnação</legend>
+          <div class="form-grid">
+            <app-field label="Ângulo">
+              <select formControlName="angulo">
+                <option value="">Escolha o ângulo</option>
+                @for (angulo of angulos; track angulo) {
+                  <option [value]="angulo">{{ angulo }}</option>
+                }
+              </select>
+            </app-field>
+            <dl class="derived">
+              <div class="derived-item">
+                <dt class="derived-label">Grupo de destino</dt>
+                <dd class="derived-value">{{ dhForm.controls.grupo_de_destino.value || '—' }}</dd>
+              </div>
+              <p class="derived-note">Preenchido pelo ângulo.</p>
+            </dl>
+            <app-field label="Cruz" hint="Ex.: Cruz da Explicação">
+              <input formControlName="cruz" type="text" />
+            </app-field>
+            <app-field
+              label="Portões"
+              hint="Quatro portões, ex.: 4/49 - 23/43"
+              [messages]="{
+                pattern: 'Use o formato 4/49 - 23/43, com espaço antes e depois do hífen.',
+              }"
+            >
+              <input formControlName="portoes" type="text" />
+            </app-field>
+            <app-field label="Quarto de cruz" class="sm:col-span-2">
+              <select formControlName="quarto_cruz">
+                <option value="">Escolha o quarto de cruz</option>
+                @for (quarto of quartosDeCruz; track quarto) {
+                  <option [value]="quarto">{{ quarto }}</option>
+                }
+              </select>
+            </app-field>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <app-form-pending [pendencias]="envio.pendencias()" />
+          <app-icon-text-button
+            type="button"
+            (click)="salvar()"
+            icon="plus"
+            text="Salvar dados do Desenho Humano"
+            class="bg-primary text-white rounded-xl w-full"
+            align="center"
+          ></app-icon-text-button>
+          @if (isEditing()) {
+            <app-icon-text-button
+              type="button"
+              (click)="cancelEdit()"
+              icon="arrow-left"
+              text="Cancelar"
+              class="bg-white text-primary rounded-xl w-full"
+              align="center"
+            ></app-icon-text-button>
+          }
+        </div>
       </form>
     }
   }
