@@ -123,7 +123,7 @@ describe('AstrologyForm', () => {
       of({
         triadeAstrologica: { sol: { signo: 'Leão', casaAstrologica: 10, planetas: 'Vênus' } },
         dinheiro: { signo: 'Capricórnio', casaAstrologica: 2, planetas: null },
-        elementos: { fogo: 2, terra: 5, ar: 2, agua: 5 },
+        elementos: { fogo: 2, terra: 5, ar: 1, agua: 5 },
       } as unknown as LeituraAstrologica),
     );
     await fixture.whenStable();
@@ -136,5 +136,7 @@ describe('AstrologyForm', () => {
     expect(el.textContent).toContain('Leão, casa 10');
     expect(el.textContent).toContain('Planetas: Vênus');
     expect(el.textContent).toContain('5 planetas');
+    expect(el.textContent).toContain('1 planeta');
+    expect(el.textContent).not.toContain('1 planetas');
   });
 });
