@@ -1,0 +1,52 @@
+// Entrada (spec 011, Estratégia 5): fundo espresso com a hélice estática da
+// faixa de boas-vindas; o cartão do formulário fica por cima, centralizado.
+.login-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding-bottom: 2rem;
+  overflow: hidden;
+  background: var(--color-primary);
+}
+
+.login-helix {
+  position: absolute;
+  top: 0;
+  left: -20px;
+  width: 140px;
+  height: 100%;
+  opacity: 0.55;
+  pointer-events: none;
+
+  .strand {
+    fill: none;
+    stroke: var(--color-secondary);
+    stroke-width: 1.6;
+  }
+
+  .strand-b {
+    stroke: #b89a63;
+  }
+
+  line {
+    stroke: rgba(240, 234, 222, 0.25);
+    stroke-width: 1.2;
+  }
+}
+
+app-login-form {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 1rem;
+}
+
+@media (min-width: 1024px) {
+  .login-helix {
+    left: 8rem;
+    width: 220px;
+  }
+}

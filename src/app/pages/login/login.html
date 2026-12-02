@@ -1,5 +1,13 @@
 <app-landing-header></app-landing-header>
-<main class="min-h-dvh pt-header flex items-center justify-center gradient-primary-to-secondary-85">
-    <app-login-form></app-login-form>
+<main class="login-page pt-header">
+  <!-- Hélice estática da 010 (spec 011, Estratégia 5): decoração, sem animação. -->
+  <svg class="login-helix" viewBox="0 0 120 320" preserveAspectRatio="none" aria-hidden="true">
+    @for (rung of helix.rungs; track rung.y) {
+      <line [attr.x1]="rung.x1" [attr.y1]="rung.y" [attr.x2]="rung.x2" [attr.y2]="rung.y" />
+    }
+    <path class="strand" [attr.d]="helix.a" />
+    <path class="strand strand-b" [attr.d]="helix.b" />
+  </svg>
+  <app-login-form></app-login-form>
 </main>
 <app-landing-footer></app-landing-footer>
