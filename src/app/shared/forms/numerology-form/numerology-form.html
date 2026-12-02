@@ -51,7 +51,11 @@
                 @for (periodo of num[grupo.chave] ?? []; track $index) {
                   <div>
                     <dt>{{ grupo.linha }} {{ $index + 1 }}</dt>
-                    <dd>{{ periodo.inicio }} a {{ periodo.fim }}, número {{ periodo.numero }}</dd>
+                    <dd>
+                      {{ periodo.inicio
+                      }}{{ periodo.fim === EM_DIANTE ? ' em diante' : ' a ' + periodo.fim }}, número
+                      {{ periodo.numero }}
+                    </dd>
                   </div>
                 }
               </dl>
