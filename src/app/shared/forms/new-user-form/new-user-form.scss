@@ -1,14 +1,3 @@
 /* Toggle de pronome: usa `.segmented`/`.segment` de styles.scss, o mesmo
-   controle dos filtros de status da gestão.
-   `.show-pass` também vive em styles.scss — o analyst-form usa a mesma classe
-   e não tem folha própria. */
-
-.info-hint {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
-label {
-  color: var(--color-text-muted);
-}
-
+   controle dos filtros de status da gestão. Os campos usam o app-field
+   (spec 011). */

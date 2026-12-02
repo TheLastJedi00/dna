@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
 import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
@@ -41,9 +48,7 @@ export class Profile implements OnInit {
 
   /** Se o perfil não carregar, o e-mail da sessão ocupa o lugar do nome. */
   readonly displayName = computed(() =>
-    this.currentUser.state.status() === 'error'
-      ? this.login.email
-      : this.currentUser.displayName(),
+    this.currentUser.state.status() === 'error' ? this.login.email : this.currentUser.displayName(),
   );
   readonly nameIsEmail = computed(
     () => this.currentUser.state.status() === 'error' || this.currentUser.isEmailFallback(),

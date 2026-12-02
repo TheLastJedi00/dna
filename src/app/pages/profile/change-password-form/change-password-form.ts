@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -8,20 +9,24 @@ import {
 } from '@angular/forms';
 import { LoginService } from '../../../core/services/login.service';
 import { reauthErrorMessage } from '../../../core/utils/firebase-auth-error';
+import { Field } from '../../../shared/forms/field/field';
 
 /** Mesma regra mínima do Firebase (e da antiga troca de senha). */
 export const MIN_PASSWORD_LENGTH = 6;
 
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const next = group.get('next')?.value;
-  const confirm = group.get('confirm')?.value;
-  return next && confirm && next !== confirm ? { mismatch: true } : null;
+/**
+ * Fica na confirmação (e não no grupo) para o app-field mostrar o erro no
+ * próprio campo (spec 011).
+ */
+function igualANovaSenha(confirm: AbstractControl): ValidationErrors | null {
+  const next = confirm.parent?.get('next')?.value;
+  return next && confirm.value && next !== confirm.value ? { mismatch: true } : null;
 }
 
 /** Alterar senha no Meu Perfil: reautentica com a atual e grava a nova no Firebase. */
 @Component({
   selector: 'app-change-password-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Field],
   templateUrl: './change-password-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,14 +41,18 @@ export class ChangePasswordForm {
   readonly error = signal<string | null>(null);
   readonly minLength = MIN_PASSWORD_LENGTH;
 
-  protected form = this.fb.nonNullable.group(
-    {
-      current: ['', [Validators.required]],
-      next: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
-      confirm: ['', [Validators.required]],
-    },
-    { validators: passwordsMatch },
-  );
+  protected form = this.fb.nonNullable.group({
+    current: ['', [Validators.required]],
+    next: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
+    confirm: ['', [Validators.required, igualANovaSenha]],
+  });
+
+  constructor() {
+    // Trocar a nova senha refaz a comparação com a confirmação já digitada.
+    this.form.controls.next.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.confirm.updateValueAndValidity());
+  }
 
   async submit() {
     if (this.form.invalid) {

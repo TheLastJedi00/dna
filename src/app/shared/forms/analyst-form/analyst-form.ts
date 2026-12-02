@@ -9,6 +9,9 @@ import {
   output,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Field } from '../field/field';
+import { FormPending } from '../form-pending/form-pending';
+import { FormSubmit } from '../form-pending/form-submit';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import { AnalystData } from '../../../core/models/analyst.model';
 
@@ -29,7 +32,7 @@ export interface AnalystFormValue {
  */
 @Component({
   selector: 'app-analyst-form',
-  imports: [IconTextButton, ReactiveFormsModule],
+  imports: [IconTextButton, ReactiveFormsModule, Field, FormPending],
   templateUrl: './analyst-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,6 +50,8 @@ export class AnalystForm {
   modalClosed = output<void>();
 
   isEditing = computed(() => !!this.analyst());
+  /** Salvar sempre habilitado; com pendências mostra o resumo (spec 011). */
+  protected readonly envio = new FormSubmit();
 
   protected analystForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required]],
@@ -74,10 +79,7 @@ export class AnalystForm {
   }
 
   submit() {
-    if (this.analystForm.invalid) {
-      this.analystForm.markAllAsTouched();
-      return;
-    }
+    if (!this.envio.tentar(this.analystForm)) return;
     const form = this.analystForm.getRawValue();
     this.save.emit(
       this.isEditing()
@@ -93,6 +95,7 @@ export class AnalystForm {
   }
 
   private reset() {
+    this.envio.limpar();
     this.open.set(false);
     this.analystForm.reset();
   }
