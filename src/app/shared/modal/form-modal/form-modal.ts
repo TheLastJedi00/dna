@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
 
 /**
  * Modal genérico no padrão visual dos modais existentes (user-details/error).
@@ -15,6 +15,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 export class FormModal {
   isOpen = input(false);
   title = input('');
+  /** Formulários longos dos pilares: até ~720px no desktop (spec 011). */
+  wide = input(false, { transform: booleanAttribute });
   close = output<void>();
 
   onClose() {

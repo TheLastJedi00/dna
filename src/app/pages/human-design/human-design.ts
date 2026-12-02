@@ -2,23 +2,26 @@ import { Component, inject, input } from '@angular/core';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
 import { Router, RouterOutlet } from '@angular/router';
 import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
-import { DnaTitleCard } from "../../shared/cards/dna-title-card/dna-title-card";
-import { DnaDescriptionCard } from "../../shared/cards/dna-description-card/dna-description-card";
+import { PageBand } from '../../shared/headers/page-band/page-band';
+import { faixaDoPilar } from '../faixa-do-pilar';
+import { DnaDescriptionCard } from '../../shared/cards/dna-description-card/dna-description-card';
 @Component({
   selector: 'app-human-design',
-  imports: [UserPanelHeader, UserPanelFooter, DnaTitleCard, DnaDescriptionCard, RouterOutlet],
+  imports: [PageBand, UserPanelHeader, UserPanelFooter, DnaDescriptionCard, RouterOutlet],
   templateUrl: './human-design.html',
   styleUrl: './human-design.scss',
 })
 export class HumanDesign {
   userId = input.required<string>();
+  /** Faixa compacta: pilar, nome da pessoa e voltar (spec 011). */
+  protected readonly faixa = faixaDoPilar(() => this.userId());
   router = inject(Router);
 
   logout() {
     this.router.navigate(['login']);
   }
 
-  descriptionHtml(){
+  descriptionHtml() {
     return `
       <p>
         O Desenho Humano é conhecido como a Ciência da Diferenciação, canalizada pelo
@@ -54,6 +57,6 @@ export class HumanDesign {
         eliminando resistências e medos, se alinhando com pessoas que realmente façam sentindo para
         a sua jornada.
       </p>
-    `
+    `;
   }
 }

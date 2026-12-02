@@ -1,0 +1,12 @@
+@if (pendencias().length > 0) {
+  <div class="form-pending" role="alert">
+    <p class="form-pending-title">{{ titulo() }}</p>
+    <ul>
+      @for (p of pendencias(); track p.id) {
+        <li>
+          <a [href]="'#' + p.id" (click)="ir($event, p.id)">{{ p.rotulo || 'Campo sem nome' }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+}

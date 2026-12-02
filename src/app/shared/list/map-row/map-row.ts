@@ -21,6 +21,10 @@ export class MapRow {
   /** Imagem do pilar; sem ela, usa `icon`. */
   imgSrc = input<string>('');
   icon = input<string>('');
+  /** Situação do item (ex.: "Dados salvos"), em selo abaixo do texto. */
+  status = input<string>('');
+  /** Tom do selo: `saved`, `done`, `off` ou vazio (neutro). */
+  statusTone = input<'' | 'saved' | 'done' | 'off'>('');
   /** Linha menor, para "Sua conta". */
   compact = input<boolean>(false);
   action = output<void>();

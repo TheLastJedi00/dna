@@ -1,0 +1,20 @@
+<nav class="form-index" [attr.aria-label]="rotulo()">
+  <ol>
+    @for (item of itens(); track item.id) {
+      <li>
+        <button
+          type="button"
+          class="form-index-item"
+          [class.is-done]="item.total > 0 && item.prontos === item.total"
+          (click)="irPara(item.id)"
+        >
+          <span class="form-index-title">{{ item.titulo }}</span>
+          <span class="form-index-count">
+            {{ item.prontos }} de {{ item.total }}
+            <span class="sr-only">campos prontos</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+</nav>

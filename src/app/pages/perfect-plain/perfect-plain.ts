@@ -10,8 +10,9 @@ import { fetchSupplyTopics } from '../../core/utils/supply-topics';
 import { PillarLoad } from '../../shared/feedback/pillar-load/pillar-load';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
 import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
-import { DnaTitleCard } from "../../shared/cards/dna-title-card/dna-title-card";
-import { DnaDescriptionCard } from "../../shared/cards/dna-description-card/dna-description-card";
+import { PageBand } from '../../shared/headers/page-band/page-band';
+import { faixaDoPilar } from '../faixa-do-pilar';
+import { DnaDescriptionCard } from '../../shared/cards/dna-description-card/dna-description-card';
 
 @Component({
   selector: 'app-perfect-plain',
@@ -21,9 +22,9 @@ import { DnaDescriptionCard } from "../../shared/cards/dna-description-card/dna-
     PillarLoad,
     UserPanelHeader,
     UserPanelFooter,
-    DnaTitleCard,
-    DnaDescriptionCard
-],
+    PageBand,
+    DnaDescriptionCard,
+  ],
   templateUrl: './perfect-plain.html',
   styleUrl: './perfect-plain.scss',
 })
@@ -33,6 +34,8 @@ export class PerfectPlain implements OnInit {
   private readonly loginService = inject(LoginService);
 
   readonly userId = signal('');
+  /** Faixa compacta: nome da pessoa e voltar (spec 011). */
+  protected readonly faixa = faixaDoPilar(() => this.userId());
   /** Plano ainda não gerado (404 ou sem tópicos) = vazio, não erro. */
   readonly content = loadState(
     () => fetchSupplyTopics([() => this.supplyService.getPerfectPlain(this.userId())]),
@@ -57,7 +60,7 @@ export class PerfectPlain implements OnInit {
     await this.content.load();
   }
 
-  perfectPlainIntro(){
+  perfectPlainIntro() {
     return `
       Agora você tem em mãos, de forma clara e detalhada, a sua
 Bússola Interna que vai servir como sua fonte de direção ao
@@ -74,6 +77,6 @@ estratégia de crescimento estão totalmente alinhados à sua
 dinâmica energética única, que foi desvendada aqui no seu
 DNA da Empresária.
 A partir de agora, seu plano prático perfeito é:
-    `
+    `;
   }
 }

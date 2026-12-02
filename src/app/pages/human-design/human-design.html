@@ -1,12 +1,14 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header gradient-primary-to-secondary-85">
-  <section class="container mx-auto main-padding bg-white">
-    <app-dna-title-card
-      title="Desenho Humano"
-      subTitle="Sua estratégia natural"
-      imgSrc="https://i.imgur.com/U4xU7Hj.png"
-      imgAlt="Desenho Humano"
-    ></app-dna-title-card>
+<main class="pt-header">
+  <app-page-band
+    titulo="Desenho Humano"
+    [nome]="faixa.nome()"
+    [voltarPara]="faixa.voltarPara()"
+    [voltarTexto]="faixa.voltarTexto()"
+  >
+    <p class="band-text">Sua estratégia natural.</p>
+  </app-page-band>
+  <section class="mx-auto container main-padding bg-white">
     <app-dna-description-card
       title="O que é o Desenho Humano?"
       [innerHtml]="descriptionHtml()"

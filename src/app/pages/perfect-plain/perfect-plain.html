@@ -1,37 +1,38 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header min-h-[80vh] main-padding">
-  <app-dna-title-card
-    title="Plano Perfeito"
-    subTitle="Sua rota de mentoria"
-    imgSrc="https://i.imgur.com/ji8gc9V.png"
+<main class="pt-header min-h-[80vh]">
+  <app-page-band
+    titulo="Plano Perfeito"
+    [nome]="faixa.nome()"
+    [voltarPara]="faixa.voltarPara()"
+    [voltarTexto]="faixa.voltarTexto()"
   >
-  </app-dna-title-card>
-  <app-dna-description-card
-    title="O que é o Plano Perfeito?"
-    [innerHtml]="perfectPlainIntro()"
-  >
-  </app-dna-description-card>
-  <app-intro-card
-    title="Plano Perfeito"
-    singleIntro="A síntese dos seus três pilares — Desenho Humano, Numerologia e Astrologia — reunida num plano único e prático."
-    [backLink]="backLink()"
-  ></app-intro-card>
+    <p class="band-text">Sua rota de mentoria.</p>
+  </app-page-band>
+  <section class="mx-auto container main-padding bg-white">
+    <app-dna-description-card title="O que é o Plano Perfeito?" [innerHtml]="perfectPlainIntro()">
+    </app-dna-description-card>
+    <app-intro-card
+      title="Plano Perfeito"
+      singleIntro="A síntese dos seus três pilares — Desenho Humano, Numerologia e Astrologia — reunida num plano único e prático."
+      [backLink]="backLink()"
+    ></app-intro-card>
 
-  <div class="mt-4">
-    <app-pillar-load
-      [status]="content.status()"
-      [error]="content.error()"
-      pillar="o Plano Perfeito"
-      emptyMessage="Conteúdo ainda não disponível."
-      variant="detail"
-      [cards]="4"
-      cardHeight="10rem"
-      gridClass="grid-cols-1 md:grid-cols-2"
-      (retry)="content.load()"
-    />
-    @if (content.status() === 'success') {
-      <app-lists-card-grid [topics]="topics()"></app-lists-card-grid>
-    }
-  </div>
+    <div class="mt-4">
+      <app-pillar-load
+        [status]="content.status()"
+        [error]="content.error()"
+        pillar="o Plano Perfeito"
+        emptyMessage="Conteúdo ainda não disponível."
+        variant="detail"
+        [cards]="4"
+        cardHeight="10rem"
+        gridClass="grid-cols-1 md:grid-cols-2"
+        (retry)="content.load()"
+      />
+      @if (content.status() === 'success') {
+        <app-lists-card-grid [topics]="topics()"></app-lists-card-grid>
+      }
+    </div>
+  </section>
 </main>
 <app-user-panel-footer></app-user-panel-footer>

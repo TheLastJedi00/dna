@@ -70,4 +70,13 @@ describe('ChangePasswordForm', () => {
 
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('Senha atual incorreta.');
   });
+
+  it('senhas diferentes: o erro aparece na confirmação (spec 011)', async () => {
+    fill('pw-next', 'novasenha');
+    fill('pw-confirm', 'outrasenha');
+    await submit();
+    const confirm = el().querySelector('#pw-confirm')!;
+    expect(confirm.getAttribute('aria-invalid')).toBe('true');
+    expect(confirm.closest('app-field')!.textContent).toContain('As senhas não são iguais.');
+  });
 });

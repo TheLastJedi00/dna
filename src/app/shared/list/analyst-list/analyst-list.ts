@@ -3,7 +3,7 @@ import { AnalystItem } from '../analyst-item/analyst-item';
 import { AnalystData } from '../../../core/models/analyst.model';
 
 /**
- * Grade de Analistas. Dumb: recebe a página já pronta e repassa a seleção de um
+ * Lista de Analistas em painel de linhas (spec 011). Dumb: recebe a página já pronta e repassa a seleção de um
  * item para a página smart. Sem injeção de serviço/HTTP.
  */
 @Component({

@@ -1,12 +1,14 @@
 <app-user-panel-header></app-user-panel-header>
-<main class="pt-header gradient-primary-to-secondary-85">
+<main class="pt-header">
+  <app-page-band
+    titulo="Numerologia"
+    [nome]="faixa.nome()"
+    [voltarPara]="faixa.voltarPara()"
+    [voltarTexto]="faixa.voltarTexto()"
+  >
+    <p class="band-text">A vibração do seu destino.</p>
+  </app-page-band>
   <section class="mx-auto container main-padding bg-white">
-    <app-dna-title-card
-      imgSrc="https://i.imgur.com/hYZJdpD.png"
-      imgAlt="Numerologia"
-      title="Numerologia"
-      subTitle="A vibração do seu destino."
-    ></app-dna-title-card>
     <app-dna-description-card
       [innerHtml]="descriptionHtml()"
       title="O que é a Numerologia Cabalística?"

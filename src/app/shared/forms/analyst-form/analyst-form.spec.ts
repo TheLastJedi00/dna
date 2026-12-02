@@ -90,4 +90,13 @@ describe('AnalystForm', () => {
       fixture.nativeElement.querySelector('app-icon-text-button'),
     ).toBeNull();
   });
+  it('com pendências mostra o resumo com o rótulo do campo (spec 011)', async () => {
+    fixture.componentRef.setInput('open', true);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    const resumo = fixture.nativeElement.querySelector('.form-pending');
+    expect(resumo.textContent).toContain('Nome completo');
+    expect(resumo.textContent).toContain('E-mail de acesso');
+  });
 });

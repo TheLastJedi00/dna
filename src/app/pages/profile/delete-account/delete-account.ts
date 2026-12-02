@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +15,7 @@ import { UserService } from '../../../core/services/user.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { reauthErrorMessage } from '../../../core/utils/firebase-auth-error';
 import { httpErrorMessage } from '../../../core/utils/http-error-message';
+import { Field } from '../../../shared/forms/field/field';
 
 /** Palavra que a pessoa digita para confirmar (evita exclusão por engano). */
 export const CONFIRM_WORD = 'EXCLUIR';
@@ -19,7 +27,7 @@ export const CONFIRM_WORD = 'EXCLUIR';
  */
 @Component({
   selector: 'app-delete-account',
-  imports: [FormsModule],
+  imports: [FormsModule, Field],
   templateUrl: './delete-account.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,7 +56,9 @@ export class DeleteAccount {
     try {
       await this.login.reauthenticate(this.password());
     } catch (e) {
-      this.error.set(reauthErrorMessage(e, 'Não foi possível confirmar sua senha. Tente novamente.'));
+      this.error.set(
+        reauthErrorMessage(e, 'Não foi possível confirmar sua senha. Tente novamente.'),
+      );
       this.deleting.set(false);
       return;
     }
