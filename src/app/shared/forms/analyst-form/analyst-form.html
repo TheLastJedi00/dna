@@ -23,27 +23,21 @@
       <h3 class="font-merriweather text-center text-secondary text-xl">
         {{ isEditing() ? 'Editar Analista' : 'Adicionar Analista' }}
       </h3>
-      <input type="text" placeholder="Nome Completo" formControlName="fullName" />
+      <app-field label="Nome completo">
+        <input type="text" formControlName="fullName" autocomplete="off" />
+      </app-field>
       @if (!isEditing()) {
-        <div class="grid gap-3">
-          <hr class="opacity-20" />
-          <label for="analyst-email">E-mail de acesso</label>
-          <input
-            id="analyst-email"
-            type="email"
-            autocomplete="off"
-            placeholder="email@email.com"
-            formControlName="email"
-          />
-          <p class="invite-note">
-            Não é preciso definir senha. O Analista vai receber um e-mail para criar a própria
-            senha e entrar.
-          </p>
-        </div>
+        <app-field label="E-mail de acesso" hint="Ex.: nome@exemplo.com">
+          <input type="email" autocomplete="off" formControlName="email" />
+        </app-field>
+        <p class="invite-note">
+          Não é preciso definir senha. O Analista vai receber um e-mail para criar a própria senha e
+          entrar.
+        </p>
       }
+      <app-form-pending [pendencias]="envio.pendencias()" />
       <div class="grid grid-cols-1 gap-3 mt-1 sm:grid-cols-2">
         <app-icon-text-button
-          [disabled]="analystForm.invalid"
           type="submit"
           icon="plus"
           [text]="isEditing() ? 'Salvar' : 'Cadastrar e enviar convite'"
