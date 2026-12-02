@@ -73,6 +73,8 @@ describe('HumanDesignForm', () => {
       energia: 'Gera Energia',
       palavra_chave: 'Construtora',
       estrategia: 'Responder à Vida',
+      assinatura: 'Satisfação',
+      nao_ser: 'Frustração',
     },
     {
       tipo: 'Geradora Manifestante',
@@ -80,6 +82,8 @@ describe('HumanDesignForm', () => {
       energia: 'Gera Energia',
       palavra_chave: 'Construtora',
       estrategia: 'Responder à Vida',
+      assinatura: 'Satisfação',
+      nao_ser: 'Frustração',
     },
     {
       tipo: 'Projetora',
@@ -87,6 +91,8 @@ describe('HumanDesignForm', () => {
       energia: 'Não Energético',
       palavra_chave: 'Guia',
       estrategia: 'Aguardar os Convites',
+      assinatura: 'Sucesso',
+      nao_ser: 'Amargura',
     },
     {
       tipo: 'Manifestadora',
@@ -94,6 +100,8 @@ describe('HumanDesignForm', () => {
       energia: 'Inicia Energia',
       palavra_chave: 'Guia',
       estrategia: 'Informar Antes de Agir',
+      assinatura: 'Paz',
+      nao_ser: 'Raiva',
     },
     {
       tipo: 'Refletora',
@@ -101,11 +109,13 @@ describe('HumanDesignForm', () => {
       energia: 'Não Energético',
       palavra_chave: 'Discernidora',
       estrategia: 'Aguardar o Ciclo Lunar',
+      assinatura: 'Surpresa',
+      nao_ser: 'Decepção',
     },
   ];
 
   derivados.forEach(({ tipo, ...esperado }) => {
-    it(`preenche aura, energia, palavra e estratégia de ${tipo}`, () => {
+    it(`preenche os derivados de ${tipo} (inclui assinatura e não-ser)`, () => {
       form().controls.tipo_aurico.setValue(tipo);
       expect(form().getRawValue()).toEqual(jasmine.objectContaining(esperado));
     });
@@ -136,5 +146,24 @@ describe('HumanDesignForm', () => {
     expect(enviado.encarnacao.quarto_de_cruz).toBe('Quarto 2 - Civilização');
     expect(enviado.tipo_aurico).toBe('Projetora');
     expect(enviado.estrategia).toBe('Aguardar os Convites');
+  });
+
+  it('salvar com pendências não envia nada', async () => {
+    await component.salvar();
+    expect(hdService.createHumanDesignByUser).not.toHaveBeenCalled();
+    expect(form().controls.tipo_aurico.touched).toBe(true);
+  });
+
+  it('na reedição os derivados vêm do tipo áurico, não do registro', () => {
+    component.humanDesignData.set({
+      tipo_aurico: 'Refletora',
+      assinatura: 'Alegria',
+      tema_do_nao_ser: '',
+      encarnacao: { angulo: 'Ângulo Direito', grupo_de_destino: 'X' },
+    } as unknown as HumanDesignData);
+    component.startEdit();
+    expect(form().controls.assinatura.value).toBe('Surpresa');
+    expect(form().controls.nao_ser.value).toBe('Decepção');
+    expect(form().controls.grupo_de_destino.value).toBe('Pessoal');
   });
 });

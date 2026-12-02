@@ -97,119 +97,187 @@
         }
       </div>
     } @else {
-      <form [formGroup]="dhForm" class="grid gap-3 max-w-[400px] text-muted">
-        <select formControlName="tipo_aurico">
-          <option value="" disabled>Tipo Áurico</option>
-          @for (tipo of tiposAuricos; track tipo) {
-            <option [value]="tipo">{{ tipo }}</option>
-          }
-        </select>
-        <input formControlName="aura" type="text" placeholder="Aura" readonly />
-        <input formControlName="energia" type="text" placeholder="Energia" readonly />
-        <input formControlName="palavra_chave" type="text" placeholder="Palavra Chave" readonly />
-        <input formControlName="estrategia" type="text" placeholder="Estratégia" readonly />
-        <input formControlName="assinatura" type="text" placeholder="Assinatura" />
-        <input formControlName="nao_ser" type="text" placeholder="Tema do Não-Ser" />
-        <input formControlName="autoridade" type="text" placeholder="Autoridade" />
-        <input formControlName="perfil" type="text" placeholder="Perfil" />
-        <hr class="opacity-30 mt-3" />
-        <p>Centros Energéticos</p>
-        <input formControlName="centros_definidos" type="text" placeholder="Centros Definidos" />
-        <input formControlName="centros_indefinidos" type="text" placeholder="Centros Indefinidos" />
-        <input formControlName="centros_abertos" type="text" placeholder="Centros Abertos" />
-        <hr class="opacity-30 mt-3" />
-        <p>Canais</p>
-        <div formArrayName="canais" class="grid gap-3">
-          @for (canal of canais.controls; track canal) {
-            <!-- `min-w-0` para o par de inputs poder encolher: sem ele a linha
-                 estourava a largura em 360px. -->
-            <div [formGroupName]="$index" class="flex gap-3 w-full items-start">
-              <div class="flex gap-3 flex-1 min-w-0">
-                <!-- 5.5rem, não 4: o padding do token não deixava "10-10" caber. -->
-                <input formControlName="id" type="text" placeholder="10-10" class="w-[5.5rem] shrink-0" />
-                <input formControlName="nome" type="text" placeholder="Nome do Canal" class="w-full" />
+      <form [formGroup]="dhForm" class="pillar-form" novalidate>
+        <app-form-index [secoes]="secoes" rotulo="Seções do Desenho Humano" />
+
+        <fieldset id="dh-tipo" class="form-section">
+          <legend>Tipo</legend>
+          <app-field label="Tipo áurico">
+            <select formControlName="tipo_aurico">
+              <option value="">Escolha o tipo áurico</option>
+              @for (tipo of tiposAuricos; track tipo) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+          </app-field>
+          <dl class="derived" aria-live="polite">
+            <div class="derived-item">
+              <dt class="derived-label">Aura</dt>
+              <dd class="derived-value">{{ dhForm.controls.aura.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Energia</dt>
+              <dd class="derived-value">{{ dhForm.controls.energia.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Palavra-chave</dt>
+              <dd class="derived-value">{{ dhForm.controls.palavra_chave.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Estratégia</dt>
+              <dd class="derived-value">{{ dhForm.controls.estrategia.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Assinatura</dt>
+              <dd class="derived-value">{{ dhForm.controls.assinatura.value || '—' }}</dd>
+            </div>
+            <div class="derived-item">
+              <dt class="derived-label">Tema do não-ser</dt>
+              <dd class="derived-value">{{ dhForm.controls.nao_ser.value || '—' }}</dd>
+            </div>
+            <p class="derived-note">Preenchidos pelo tipo áurico.</p>
+          </dl>
+        </fieldset>
+
+        <fieldset id="dh-autoridade" class="form-section">
+          <legend>Autoridade e perfil</legend>
+          <div class="form-grid">
+            <app-field label="Autoridade">
+              <input formControlName="autoridade" type="text" />
+            </app-field>
+            <app-field label="Perfil" hint="Ex.: 2/4">
+              <input formControlName="perfil" type="text" />
+            </app-field>
+          </div>
+        </fieldset>
+
+        <fieldset id="dh-centros" class="form-section">
+          <legend>Centros</legend>
+          <app-field label="Centros definidos" hint="Separe por vírgula, ex.: Garganta, G">
+            <input formControlName="centros_definidos" type="text" />
+          </app-field>
+          <app-field label="Centros indefinidos" hint="Separe por vírgula">
+            <input formControlName="centros_indefinidos" type="text" />
+          </app-field>
+          <app-field label="Centros abertos" hint="Separe por vírgula">
+            <input formControlName="centros_abertos" type="text" />
+          </app-field>
+        </fieldset>
+
+        <fieldset id="dh-canais" class="form-section">
+          <legend>Canais</legend>
+          <div formArrayName="canais" class="grid gap-3">
+            @for (canal of canais.controls; track canal) {
+              <div [formGroupName]="$index" class="flex gap-3 w-full items-end">
+                <div class="grid gap-3 flex-1 min-w-0 sm:grid-cols-[9rem_1fr]">
+                  <app-field [label]="'Canal ' + ($index + 1) + ', número'" hint="Ex.: 10-20">
+                    <input formControlName="id" type="text" />
+                  </app-field>
+                  <app-field [label]="'Canal ' + ($index + 1) + ', nome'">
+                    <input formControlName="nome" type="text" />
+                  </app-field>
+                </div>
+                <app-icon-text-button
+                  (click)="removeCanal($index)"
+                  [disabled]="canais.controls.length <= 1"
+                  icon="trash"
+                  text=""
+                  [ariaLabel]="'Remover canal ' + ($index + 1)"
+                  class="bg-danger text-white rounded-xl"
+                ></app-icon-text-button>
               </div>
-              <app-icon-text-button
-                (click)="removeCanal($index)"
-                [disabled]="canais.controls.length <= 1 ? true : false"
-                icon="trash"
-                text=""
-                ariaLabel="Remover canal"
-                class="bg-danger text-white rounded-xl"
-              ></app-icon-text-button>
-            </div>
-          }
-        </div>
-        <app-icon-text-button
-          type="button"
-          (click)="addCanal()"
-          icon="plus"
-          text="Novo Canal"
-          class="text-secondary shadow-sm rounded-xl w-full"
-          align="center"
-        ></app-icon-text-button>
-        <div class="grid gap-3">
-          <p>Ativações</p>
-          <div class="pl-5 grid gap-3">
-            <p>Personalidade</p>
-            <div class="grid grid-cols-3 gap-3">
-              <input formControlName="personalidade_sol" type="text" placeholder="Sol" />
-              <input formControlName="personalidade_terra" type="text" placeholder="Terra" />
-              <input formControlName="personalidade_lua" type="text" placeholder="Lua" />
-            </div>
+            }
           </div>
-          <div class="pl-5 grid gap-3">
-            <p>Desenho</p>
-            <div class="grid grid-cols-3 gap-3">
-              <input formControlName="desenho_sol" type="text" placeholder="Sol" />
-              <input formControlName="desenho_terra" type="text" placeholder="Terra" />
-              <input formControlName="desenho_lua" type="text" placeholder="Lua" />
-            </div>
-          </div>
-          <p>Encarnação</p>
-          <div class="grid grid-cols-2 gap-3">
-            <select formControlName="angulo">
-              <option value="" disabled>Ângulo</option>
-              @for (angulo of angulos; track angulo) {
-                <option [value]="angulo">{{ angulo }}</option>
-              }
-            </select>
-            <input
-              formControlName="grupo_de_destino"
-              type="text"
-              placeholder="Grupo de Destino"
-              readonly
-            />
-
-            <input formControlName="cruz" type="text" placeholder="Cruz" />
-            <input formControlName="portoes" type="text" placeholder="Portões" />
-
-            <select formControlName="quarto_cruz" class="col-span-2">
-              <option value="" disabled>Quarto de Cruz</option>
-              @for (quarto of quartosDeCruz; track quarto) {
-                <option [value]="quarto">{{ quarto }}</option>
-              }
-            </select>
-          </div>
-        </div>
-        <app-icon-text-button
-          [disabled]="!dhForm.valid"
-          (click)="saveHumanDesignData()"
-          icon="plus"
-          text="Salvar Dados"
-          class="bg-primary text-white rounded-xl w-full"
-          align="center"
-        ></app-icon-text-button>
-        @if (isEditing()) {
           <app-icon-text-button
             type="button"
-            (click)="cancelEdit()"
-            icon="arrow-left"
-            text="Cancelar"
-            class="bg-white text-primary rounded-xl w-full"
+            (click)="addCanal()"
+            icon="plus"
+            text="Adicionar canal"
+            class="text-secondary shadow-sm rounded-xl w-full"
             align="center"
           ></app-icon-text-button>
-        }
+        </fieldset>
+
+        <fieldset id="dh-ativacoes" class="form-section">
+          <legend>Ativações</legend>
+          <div class="form-grid">
+            <app-field label="Personalidade, Sol"
+              ><input formControlName="personalidade_sol" type="text"
+            /></app-field>
+            <app-field label="Personalidade, Terra"
+              ><input formControlName="personalidade_terra" type="text"
+            /></app-field>
+            <app-field label="Personalidade, Lua"
+              ><input formControlName="personalidade_lua" type="text"
+            /></app-field>
+            <app-field label="Desenho, Sol"
+              ><input formControlName="desenho_sol" type="text"
+            /></app-field>
+            <app-field label="Desenho, Terra"
+              ><input formControlName="desenho_terra" type="text"
+            /></app-field>
+            <app-field label="Desenho, Lua"
+              ><input formControlName="desenho_lua" type="text"
+            /></app-field>
+          </div>
+        </fieldset>
+
+        <fieldset id="dh-encarnacao" class="form-section">
+          <legend>Encarnação</legend>
+          <div class="form-grid">
+            <app-field label="Ângulo">
+              <select formControlName="angulo">
+                <option value="">Escolha o ângulo</option>
+                @for (angulo of angulos; track angulo) {
+                  <option [value]="angulo">{{ angulo }}</option>
+                }
+              </select>
+            </app-field>
+            <dl class="derived">
+              <div class="derived-item">
+                <dt class="derived-label">Grupo de destino</dt>
+                <dd class="derived-value">{{ dhForm.controls.grupo_de_destino.value || '—' }}</dd>
+              </div>
+              <p class="derived-note">Preenchido pelo ângulo.</p>
+            </dl>
+            <app-field label="Cruz" hint="Ex.: Cruz da Explicação">
+              <input formControlName="cruz" type="text" />
+            </app-field>
+            <app-field label="Portões" hint="Ex.: 4/49 - 23/43">
+              <input formControlName="portoes" type="text" />
+            </app-field>
+            <app-field label="Quarto de cruz" class="sm:col-span-2">
+              <select formControlName="quarto_cruz">
+                <option value="">Escolha o quarto de cruz</option>
+                @for (quarto of quartosDeCruz; track quarto) {
+                  <option [value]="quarto">{{ quarto }}</option>
+                }
+              </select>
+            </app-field>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <app-form-pending [pendencias]="envio.pendencias()" />
+          <app-icon-text-button
+            type="button"
+            (click)="salvar()"
+            icon="plus"
+            text="Salvar dados do Desenho Humano"
+            class="bg-primary text-white rounded-xl w-full"
+            align="center"
+          ></app-icon-text-button>
+          @if (isEditing()) {
+            <app-icon-text-button
+              type="button"
+              (click)="cancelEdit()"
+              icon="arrow-left"
+              text="Cancelar"
+              class="bg-white text-primary rounded-xl w-full"
+              align="center"
+            ></app-icon-text-button>
+          }
+        </div>
       </form>
     }
   }

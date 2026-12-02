@@ -1,4 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Field } from '../field/field';
+import { FormIndex, FormSection } from '../form-index/form-index';
+import { FormPending } from '../form-pending/form-pending';
+import { FormSubmit } from '../form-pending/form-submit';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
 import {
   FormArray,
@@ -28,7 +32,17 @@ import {
 
 @Component({
   selector: 'app-human-design-form',
-  imports: [IconTextButton, ɵInternalFormsSharedModule, ReactiveFormsModule, Infinity, Skeleton, LoadError],
+  imports: [
+    IconTextButton,
+    ɵInternalFormsSharedModule,
+    ReactiveFormsModule,
+    Infinity,
+    Skeleton,
+    LoadError,
+    Field,
+    FormIndex,
+    FormPending,
+  ],
   templateUrl: './human-design-form.html',
   styleUrl: './human-design-form.scss',
 })
@@ -40,12 +54,12 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
 
   protected dhForm = this.fb.nonNullable.group({
     tipo_aurico: this.fb.control('', [Validators.required]),
-    aura: this.fb.control('', [Validators.required]),
-    energia: this.fb.control('', [Validators.required]),
-    palavra_chave: this.fb.control('', [Validators.required]),
-    estrategia: this.fb.control('', [Validators.required]),
-    assinatura: this.fb.control('', [Validators.required]),
-    nao_ser: this.fb.control('', [Validators.required]),
+    aura: this.fb.control(''),
+    energia: this.fb.control(''),
+    palavra_chave: this.fb.control(''),
+    estrategia: this.fb.control(''),
+    assinatura: this.fb.control(''),
+    nao_ser: this.fb.control(''),
     autoridade: this.fb.control('', [Validators.required]),
     perfil: this.fb.control('', [Validators.required]),
     centros_definidos: this.fb.control('', [Validators.required]),
@@ -64,11 +78,56 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
     desenho_terra: this.fb.control('', [Validators.required]),
     desenho_lua: this.fb.control('', [Validators.required]),
     angulo: this.fb.control('', [Validators.required]),
-    grupo_de_destino: this.fb.control('', [Validators.required]),
+    grupo_de_destino: this.fb.control(''),
     cruz: this.fb.control('', [Validators.required]),
     portoes: this.fb.control('', [Validators.required]),
     quarto_cruz: this.fb.control('', [Validators.required]),
   });
+
+  /** Seções do índice no topo do formulário (spec 011, Estratégia 2). */
+  protected readonly secoes: FormSection[] = [
+    { id: 'dh-tipo', titulo: 'Tipo', grupo: this.dhForm.controls.tipo_aurico },
+    {
+      id: 'dh-autoridade',
+      titulo: 'Autoridade e perfil',
+      grupo: [this.dhForm.controls.autoridade, this.dhForm.controls.perfil],
+    },
+    {
+      id: 'dh-centros',
+      titulo: 'Centros',
+      grupo: [
+        this.dhForm.controls.centros_definidos,
+        this.dhForm.controls.centros_indefinidos,
+        this.dhForm.controls.centros_abertos,
+      ],
+    },
+    { id: 'dh-canais', titulo: 'Canais', grupo: this.dhForm.controls.canais },
+    {
+      id: 'dh-ativacoes',
+      titulo: 'Ativações',
+      grupo: [
+        this.dhForm.controls.personalidade_sol,
+        this.dhForm.controls.personalidade_terra,
+        this.dhForm.controls.personalidade_lua,
+        this.dhForm.controls.desenho_sol,
+        this.dhForm.controls.desenho_terra,
+        this.dhForm.controls.desenho_lua,
+      ],
+    },
+    {
+      id: 'dh-encarnacao',
+      titulo: 'Encarnação',
+      grupo: [
+        this.dhForm.controls.angulo,
+        this.dhForm.controls.cruz,
+        this.dhForm.controls.portoes,
+        this.dhForm.controls.quarto_cruz,
+      ],
+    },
+  ];
+
+  /** Botão de salvar sempre habilitado; com pendências mostra o resumo. */
+  protected readonly envio = new FormSubmit();
 
   protected readonly tiposAuricos = TIPOS_AURICOS;
   protected readonly quartosDeCruz = QUARTOS_DE_CRUZ;
@@ -84,7 +143,10 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       .subscribe((angulo) => this.applyAngulo(angulo as Angulo));
   }
 
-  /** Tipo Áurico preenche aura, energia, palavra-chave e estratégia. */
+  /**
+   * Tipo Áurico preenche aura, energia, palavra-chave, estratégia (spec 006),
+   * assinatura e tema do não-ser (spec 011, decisão 6).
+   */
   private applyTipoAurico(tipo: TipoAurico) {
     const derivados = TIPO_AURICO_MAP[tipo];
     this.dhForm.patchValue(
@@ -93,6 +155,8 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
         energia: derivados?.energia ?? '',
         palavra_chave: derivados?.palavra_chave ?? '',
         estrategia: derivados?.estrategia ?? '',
+        assinatura: derivados?.assinatura ?? '',
+        nao_ser: derivados?.tema_do_nao_ser ?? '',
       },
       { emitEvent: false },
     );
@@ -151,14 +215,10 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
     }
     if (this.canais.length === 0) this.addCanal();
 
+    // Aura, energia, palavra-chave, estratégia, assinatura, não-ser e grupo de
+    // destino não vêm do registro: o tipo áurico e o ângulo os derivam.
     this.dhForm.patchValue({
       tipo_aurico: data.tipo_aurico,
-      aura: data.aura,
-      energia: data.energia,
-      palavra_chave: data.palavra_chave,
-      estrategia: data.estrategia,
-      assinatura: data.assinatura,
-      nao_ser: data.tema_do_nao_ser,
       autoridade: data.autoridade,
       perfil: data.perfil,
       centros_definidos: data.centros_energeticos?.definidos,
@@ -171,11 +231,21 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
       desenho_terra: String(data.ativacoes?.desenho?.terra ?? ''),
       desenho_lua: String(data.ativacoes?.desenho?.lua ?? ''),
       angulo: data.encarnacao?.angulo,
-      grupo_de_destino: data.encarnacao?.grupo_de_destino,
       cruz: data.encarnacao?.cruz,
       portoes: data.encarnacao?.portoes,
       quarto_cruz: data.encarnacao?.quarto_de_cruz,
     });
+  }
+
+  /** Salvar: só envia sem pendências (spec 011). */
+  async salvar(): Promise<void> {
+    if (!this.envio.tentar(this.dhForm)) return;
+    await this.saveHumanDesignData();
+  }
+
+  override cancelEdit(): void {
+    this.envio.limpar();
+    super.cancelEdit();
   }
 
   async saveHumanDesignData() {
