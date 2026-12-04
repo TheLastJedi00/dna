@@ -75,6 +75,7 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
     ['elementos_ar', 'Ar'],
     ['elementos_agua', 'Água'],
   ] as const;
+  protected readonly maxPorElemento = PLANETAS_POR_ELEMENTO[1];
   protected readonly tabelas = [
     { id: 'astro-triade', titulo: 'Tríade', pontos: TRIADE },
     { id: 'astro-casas', titulo: 'Casas importantes', pontos: CASAS_IMPORTANTES },
