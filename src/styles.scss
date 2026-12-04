@@ -618,6 +618,13 @@ $secondary-color: #826a3c;
   color: var(--color-text-muted);
   background: var(--color-surface-disabled);
 
+  // Preenchido automaticamente, falta a Analista conferir (spec 012).
+  &.is-review {
+    color: var(--color-text);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-secondary);
+  }
+
   &.is-saved {
     color: var(--color-primary);
     background: var(--color-surface-linen);

@@ -38,16 +38,43 @@
       </p>
       <div class="map">
         @for (pilar of pilares; track pilar.chave) {
-          <app-map-row
-            [title]="pilar.titulo"
-            [kicker]="pilar.kicker"
-            [imgSrc]="pilar.imagem"
-            [status]="rotuloStatus(pilar.chave)"
-            [statusTone]="tomStatus(pilar.chave)"
-            (action)="openModal.set(pilar.chave)"
-          />
+          <div class="pilar">
+            <app-map-row
+              [title]="pilar.titulo"
+              [kicker]="pilar.kicker"
+              [imgSrc]="pilar.imagem"
+              [status]="rotuloStatus(pilar.chave)"
+              [statusTone]="tomStatus(pilar.chave)"
+              (action)="openModal.set(pilar.chave)"
+            />
+            @if (situacao(pilar.chave); as s) {
+              @if (s.status === 'vazio') {
+                <div class="pilar-extra">
+                  <button
+                    type="button"
+                    class="pilar-preencher"
+                    [disabled]="preenchendo() !== null"
+                    (click)="preencher(pilar.chave)"
+                  >
+                    {{
+                      preenchendo() === pilar.chave ? 'Preenchendo…' : 'Preencher automaticamente'
+                    }}
+                  </button>
+                </div>
+              }
+              @if (s.nascimentoAlterado) {
+                <p class="pilar-extra pilar-aviso" role="note">
+                  Os dados de nascimento mudaram depois que este pilar foi revisado. Confira os
+                  dados do pilar.
+                </p>
+              }
+            }
+          </div>
         }
       </div>
+      @if (avisoCadastro(); as aviso) {
+        <p class="pilar-aviso mt-3" role="alert">{{ aviso }}</p>
+      }
 
       <button type="button" class="plan" (click)="openModal.set('perfect-plain')">
         <span class="joins" aria-hidden="true">
@@ -82,6 +109,12 @@
 <app-form-modal [isOpen]="openModal() === 'astrology'" title="Astrologia" wide (close)="fechar()">
   <app-astrology-form></app-astrology-form>
 </app-form-modal>
+<app-new-user-form
+  [user]="userData() ?? null"
+  [showTrigger]="false"
+  [(open)]="editarCadastro"
+  (saved)="aposEditarCadastro()"
+></app-new-user-form>
 <app-form-modal
   [isOpen]="openModal() === 'perfect-plain'"
   title="Plano Perfeito"
