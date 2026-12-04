@@ -1,3 +1,5 @@
+import { CamposDeRevisao } from './revisao.model';
+
 export interface Canal {
   id: string;
   nome: string;
@@ -28,7 +30,7 @@ export interface CruzEncarnacao {
   quarto_de_cruz: string;
 }
 
-export interface HumanDesignData {
+export interface HumanDesignData extends CamposDeRevisao {
   /** Id do documento; vem no GET e é a chave do PATCH de edição. */
   id?: string;
   userId?: string;
