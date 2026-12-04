@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
 
 /**
  * Modal genérico no padrão visual dos modais existentes (user-details/error).
- * Projeta o conteúdo via <ng-content>; o conteúdo só é instanciado enquanto
- * aberto (o form roda seu ngOnInit ao abrir).
+ * Projeta o conteúdo via <ng-content>. Atenção: o Angular cria o conteúdo
+ * projetado junto com quem o declara, mesmo com o modal fechado. Para que um
+ * form só carregue ao abrir, envolva-o em `@if` no template de quem usa o modal.
  */
 @Component({
   selector: 'app-form-modal',

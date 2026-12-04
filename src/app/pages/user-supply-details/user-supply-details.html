@@ -101,13 +101,19 @@
   wide
   (close)="fechar()"
 >
-  <app-human-design-form></app-human-design-form>
+  @if (openModal() === 'human-design') {
+    <app-human-design-form></app-human-design-form>
+  }
 </app-form-modal>
 <app-form-modal [isOpen]="openModal() === 'numerology'" title="Numerologia" wide (close)="fechar()">
-  <app-numerology-form [nascimento]="userData()?.birthDate"></app-numerology-form>
+  @if (openModal() === 'numerology') {
+    <app-numerology-form [nascimento]="userData()?.birthDate"></app-numerology-form>
+  }
 </app-form-modal>
 <app-form-modal [isOpen]="openModal() === 'astrology'" title="Astrologia" wide (close)="fechar()">
-  <app-astrology-form></app-astrology-form>
+  @if (openModal() === 'astrology') {
+    <app-astrology-form></app-astrology-form>
+  }
 </app-form-modal>
 <app-new-user-form
   [user]="userData() ?? null"
@@ -120,5 +126,7 @@
   title="Plano Perfeito"
   (close)="fechar()"
 >
-  <app-perfect-plain-trigger [userId]="userId()"></app-perfect-plain-trigger>
+  @if (openModal() === 'perfect-plain') {
+    <app-perfect-plain-trigger [userId]="userId()"></app-perfect-plain-trigger>
+  }
 </app-form-modal>
