@@ -7,9 +7,11 @@ import { NumerologyForm } from './numerology-form';
 import { NumerologyService } from '../../../core/services/numerology.service';
 import { DnaStatusService } from '../../../core/services/dna-status.service';
 import { SupplyService } from '../../../core/services/supply.service';
+import { PilarRevisaoService } from '../../../core/services/pilar-revisao.service';
 import { NumerologyData } from '../../../core/models/numdata.model';
 
 describe('NumerologyForm', () => {
+  const revisao = jasmine.createSpyObj('PilarRevisaoService', ['confirmar']);
   let component: NumerologyForm;
   let fixture: ComponentFixture<NumerologyForm>;
   let numService: jasmine.SpyObj<NumerologyService>;
@@ -31,6 +33,7 @@ describe('NumerologyForm', () => {
         provideZonelessChangeDetection(),
         { provide: NumerologyService, useValue: numService },
         { provide: DnaStatusService, useValue: { getStatusByUserId: () => of(null) } },
+        { provide: PilarRevisaoService, useValue: revisao },
         {
           provide: SupplyService,
           useValue: { isSupplyForThisUser: () => of(false), createFullPillar: () => of(null) },

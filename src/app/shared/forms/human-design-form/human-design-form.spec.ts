@@ -7,6 +7,7 @@ import { HumanDesignForm } from './human-design-form';
 import { HumanDesignService } from '../../../core/services/human-design.service';
 import { DnaStatusService } from '../../../core/services/dna-status.service';
 import { SupplyService } from '../../../core/services/supply.service';
+import { PilarRevisaoService } from '../../../core/services/pilar-revisao.service';
 import { HumanDesignData } from '../../../core/models/dhdata.model';
 
 /**
@@ -15,6 +16,7 @@ import { HumanDesignData } from '../../../core/models/dhdata.model';
  * chegam ao payload enviado à API.
  */
 describe('HumanDesignForm', () => {
+  const revisao = jasmine.createSpyObj('PilarRevisaoService', ['confirmar']);
   let component: HumanDesignForm;
   let fixture: ComponentFixture<HumanDesignForm>;
   let hdService: jasmine.SpyObj<HumanDesignService>;
@@ -38,6 +40,7 @@ describe('HumanDesignForm', () => {
           provide: DnaStatusService,
           useValue: { getStatusByUserId: () => of(null) },
         },
+        { provide: PilarRevisaoService, useValue: revisao },
         {
           provide: SupplyService,
           useValue: {
