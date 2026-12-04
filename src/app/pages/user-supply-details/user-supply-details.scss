@@ -1,0 +1,27 @@
+// Spec 012: ação e avisos de cada pilar, abaixo da linha do mapa.
+.pilar + .pilar {
+  border-top: 1px solid rgba(154, 139, 120, 0.3);
+}
+
+.pilar-extra {
+  padding: 0 1.1rem 1rem calc(1.1rem + 64px + 1rem);
+}
+
+.pilar-preencher {
+  min-height: var(--control-min-height, 44px);
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-secondary);
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.pilar-aviso {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}

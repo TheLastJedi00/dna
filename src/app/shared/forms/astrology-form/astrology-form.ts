@@ -17,6 +17,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { PillarReview, TEXTO_GERAR_BLOQUEADO } from '../pillar-review/pillar-review';
 import { Field } from '../field/field';
 import { inteiroEntre } from '../field/validators';
 import { marcarInvalidosPreenchidos } from '../field/marcar-invalidos';
@@ -42,6 +43,7 @@ type ChavePonto = (typeof TRIADE)[number]['chave'] | (typeof CASAS_IMPORTANTES)[
 @Component({
   selector: 'app-astrology-form',
   imports: [
+    PillarReview,
     IconTextButton,
     ɵInternalFormsSharedModule,
     ReactiveFormsModule,
@@ -56,6 +58,7 @@ type ChavePonto = (typeof TRIADE)[number]['chave'] | (typeof CASAS_IMPORTANTES)[
   styleUrl: './astrology-form.scss',
 })
 export class AstrologyForm extends PillarFormBase implements OnInit {
+  protected readonly textoGerarBloqueado = TEXTO_GERAR_BLOQUEADO;
   protected readonly pillar = 'astrology' as const;
   private readonly fb = inject(FormBuilder);
   private readonly astrologyService = inject(AstrologyService);
@@ -150,7 +153,9 @@ export class AstrologyForm extends PillarFormBase implements OnInit {
   }
 
   protected async loadPillarData(): Promise<void> {
-    this.astrologyData.set(await firstValueFrom(this.astrologyService.getByUserId(this.userId())));
+    const dados = await firstValueFrom(this.astrologyService.getByUserId(this.userId()));
+    this.astrologyData.set(dados);
+    this.dadosDeRevisao.set(dados);
   }
 
   /** Repõe no formulário os dados já cadastrados, para a reedição. */

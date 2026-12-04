@@ -28,6 +28,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { PillarReview, TEXTO_GERAR_BLOQUEADO } from '../pillar-review/pillar-review';
 import { Parcial } from '../../../core/models/parcial';
 import { Field } from '../field/field';
 import { ateDoPeriodo, fimDoPeriodo, inteiroEntre } from '../field/validators';
@@ -82,6 +83,7 @@ type ChaveGrupo = (typeof GRUPOS)[number]['chave'];
 @Component({
   selector: 'app-numerology-form',
   imports: [
+    PillarReview,
     IconTextButton,
     ɵInternalFormsSharedModule,
     ReactiveFormsModule,
@@ -96,6 +98,7 @@ type ChaveGrupo = (typeof GRUPOS)[number]['chave'];
   styleUrl: './numerology-form.scss',
 })
 export class NumerologyForm extends PillarFormBase implements OnInit {
+  protected readonly textoGerarBloqueado = TEXTO_GERAR_BLOQUEADO;
   protected readonly pillar = 'numerology' as const;
   private readonly fb = inject(FormBuilder);
   private readonly numService = inject(NumerologyService);
@@ -292,7 +295,9 @@ export class NumerologyForm extends PillarFormBase implements OnInit {
   }
 
   protected async loadPillarData(): Promise<void> {
-    this.numerologyData.set(await firstValueFrom(this.numService.getByUserId(this.userId())));
+    const dados = await firstValueFrom(this.numService.getByUserId(this.userId()));
+    this.numerologyData.set(dados);
+    this.dadosDeRevisao.set(dados);
   }
 
   /** Repõe no formulário os dados já cadastrados, para a reedição. */

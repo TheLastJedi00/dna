@@ -17,6 +17,7 @@
     @if (status()) {
       <span
         class="status-badge"
+        [class.is-review]="statusTone() === 'review'"
         [class.is-saved]="statusTone() === 'saved'"
         [class.is-done]="statusTone() === 'done'"
         [class.is-off]="statusTone() === 'off'"

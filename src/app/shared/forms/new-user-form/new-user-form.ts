@@ -1,6 +1,22 @@
-import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { IconTextButton } from '../../buttons/icon-text-button/icon-text-button';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { UserData } from '../../../core/models/userdata.model';
 import { UserService } from '../../../core/services/user.service';
 import { firstValueFrom } from 'rxjs';
@@ -11,6 +27,15 @@ import { Field } from '../field/field';
 import { FormPending } from '../form-pending/form-pending';
 import { FormSubmit } from '../form-pending/form-submit';
 import { DEFAULT_PRONOUN, Pronoun, userLabel, newUserLabel } from '../../../core/utils/pronoun';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  Municipio,
+  MunicipioService,
+  municipioPorNome,
+} from '../../../core/services/municipio.service';
+
+export const DICA_CIDADE_FORA_DA_LISTA =
+  'Escolha a cidade na lista para preencher os pilares automaticamente';
 
 /**
  * Form de usuário reutilizado para **criar** e **editar**. Sem `user` é criação
@@ -27,6 +52,7 @@ export class NewUserForm {
   private fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
   private readonly invite = inject(InviteService);
+  private readonly municipioService = inject(MunicipioService);
 
   /** Usuário em edição; ausente => modo criação. */
   user = input<UserData | null>(null);
@@ -58,17 +84,74 @@ export class NewUserForm {
     this.pronoun.set(pronoun);
   }
 
+  /** Cidades da UF escolhida (spec 012, Estratégia 3). */
+  protected readonly municipios = signal<Municipio[]>([]);
+  /** Texto de cidade de um cadastro antigo, fora da lista: aceito como está. */
+  private readonly cidadeLegada = signal<string | null>(null);
+
   protected createUserForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required]],
     businessArea: [''],
     birthDate: ['', [Validators.required]],
     birthTime: ['', [Validators.required]],
-    birthCity: ['', [Validators.required]],
+    birthCity: ['', [Validators.required, (c: AbstractControl) => this.cidadeNaLista(c)]],
     birthUf: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
   });
 
+  private readonly cidade = toSignal(this.createUserForm.controls.birthCity.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly dicaForaDaLista = DICA_CIDADE_FORA_DA_LISTA;
+  protected readonly mensagensDaCidade = {
+    foraDaLista: 'Escolha a cidade de nascimento na lista.',
+  };
+  /** Cadastro antigo com cidade fora da lista (spec 012, T7.3). */
+  protected readonly cidadeForaDaLista = computed(
+    () =>
+      this.municipios().length > 0 &&
+      this.cidadeLegada() !== null &&
+      this.cidade() === this.cidadeLegada() &&
+      !municipioPorNome(this.municipios(), this.cidade()),
+  );
+
+  private cidadeNaLista(control: AbstractControl): ValidationErrors | null {
+    // `untracked`: o validador roda dentro do effect que preenche o form; ler
+    // os signals ali faria o effect depender deles (e repetir sem parar).
+    const lista = untracked(this.municipios);
+    const legada = untracked(this.cidadeLegada);
+    const nome = String(control.value ?? '');
+    if (!nome || lista.length === 0) return null;
+    if (municipioPorNome(lista, nome)) return null;
+    if (nome === legada) return null;
+    return { foraDaLista: true };
+  }
+
+  /** Troca da UF pela pessoa: a cidade da UF anterior não vale mais. */
+  protected aoTrocarUf() {
+    this.cidadeLegada.set(null);
+    this.createUserForm.controls.birthCity.setValue('');
+  }
+
+  private carregarMunicipios(uf: string) {
+    this.municipios.set([]);
+    if (!uf) return;
+    this.municipioService.daUf(uf).subscribe({
+      next: (lista) => {
+        if (this.createUserForm.controls.birthUf.value !== uf) return;
+        this.municipios.set(lista);
+        this.createUserForm.controls.birthCity.updateValueAndValidity();
+      },
+      error: () => {
+        // Sem lista, o campo aceita o texto (erro já mostrado pelo interceptor).
+      },
+    });
+  }
+
   constructor() {
+    this.createUserForm.controls.birthUf.valueChanges.subscribe((uf) =>
+      this.carregarMunicipios(uf),
+    );
     effect(() => {
       this.applyModeValidators();
       if (this.open() && this.isEditing()) {
@@ -94,6 +177,7 @@ export class NewUserForm {
     const sep = u.birthPlace.lastIndexOf('-');
     const city = sep >= 0 ? u.birthPlace.slice(0, sep) : u.birthPlace;
     const uf = sep >= 0 ? u.birthPlace.slice(sep + 1) : '';
+    this.cidadeLegada.set(city);
     this.createUserForm.patchValue({
       fullName: u.fullName,
       birthDate: u.birthDate,
@@ -118,11 +202,14 @@ export class NewUserForm {
     if (!this.envio.tentar(this.createUserForm)) return;
     this.isLoading.set(true);
     const form = this.createUserForm.getRawValue();
+    const municipio = municipioPorNome(this.municipios(), form.birthCity);
     const profile = {
       fullName: form.fullName,
       birthDate: form.birthDate,
       birthTime: form.birthTime,
-      birthPlace: `${form.birthCity}-${form.birthUf}`,
+      // Da lista: nome oficial + código IBGE; texto antigo segue sem código.
+      birthPlace: `${municipio?.nome ?? form.birthCity}-${form.birthUf}`,
+      ...(municipio ? { birthPlaceIbge: municipio.ibge } : {}),
       businessArea: form.businessArea.trim(),
       pronoun: this.pronoun(),
     };
@@ -148,6 +235,7 @@ export class NewUserForm {
     this.envio.limpar();
     this.open.set(false);
     this.createUserForm.reset();
+    this.cidadeLegada.set(null);
     this.pronoun.set(DEFAULT_PRONOUN);
   }
 }

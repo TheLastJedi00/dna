@@ -13,6 +13,8 @@ export interface UserData {
   birthDate: string;
   birthTime: string;
   birthPlace: string;
+  /** Código IBGE da cidade, quando escolhida na lista (spec 012). */
+  birthPlaceIbge?: number;
   /** Ramo/segmento em que a empresa atua. Texto livre. */
   businessArea?: string;
   /** Ausente nos cadastros anteriores à spec 007 — assume-se `'feminino'`. */
