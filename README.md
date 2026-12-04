@@ -172,6 +172,25 @@ oferece **Regenerar conteúdo** (o mesmo `createAllSupply()` de sempre). O aviso
 **efêmero**: vive num signal, vale para a sessão em que a edição aconteceu e some
 quando o conteúdo é regerado — não é persistido.
 
+## Preenchimento automático e revisão (spec 012)
+
+A API calcula os três pilares a partir do cadastro (data, hora e município de
+nascimento) e grava cada um com `revisao: 'a_revisar'`. No front:
+
+- **Cadastro** (`new-user-form`): a UF vem antes e a cidade é escolhida da lista de
+  municípios do IBGE (`MunicipioService.daUf`, com cache por UF; busca sem acento). O
+  submit envia o nome oficial e `birthPlaceIbge`. Uma cidade antiga digitada à mão
+  aparece como dica até ser trocada por uma da lista.
+- **Ficha** (`user-supply/:userId`, só gestão): a situação de cada pilar é lida no
+  próprio documento do pilar (`PilarRevisaoService.doUsuario`): *vazio*, *A revisar*,
+  *Dados salvos* ou *gerado*. Pilar vazio oferece **Preencher automaticamente**; se a
+  API responder 422 (cidade fora da lista), a ficha abre o cadastro para escolher a
+  cidade. Quando os dados de nascimento mudam depois da revisão, aparece um aviso.
+- **Formulários dos pilares**: pilar *A revisar* mostra a faixa
+  (`app-pillar-review`) com **Confirmar sem alterar**; salvar uma edição também conta
+  como revisão. Até lá, **Gerar Análise do DNA** fica desabilitado (a API também
+  recusa com 409).
+
 ## Plano Perfeito
 
 Página `perfect-plain/:userId` (síntese dos 3 pilares, módulo único). O gatilho
