@@ -12,12 +12,14 @@ import { SupplyService } from '../../core/services/supply.service';
 import { LoginService } from '../../core/services/login.service';
 import { UserData } from '../../core/models/userdata.model';
 import { FakeLoginService } from '../../testing/fake-login-service';
+import { DnaStatusService } from '../../core/services/dna-status.service';
 
 describe('UserSupplyDetails', () => {
   let fixture: ComponentFixture<UserSupplyDetails>;
   let revisao: { doUsuario: jasmine.Spy; preencher: jasmine.Spy; confirmar: jasmine.Spy };
   let pilares: Record<string, object | null>;
   let supply: { isSupplyForThisUser: jasmine.Spy; createFullPillar: jasmine.Spy };
+  let dnaStatus: { getStatusByUserId: jasmine.Spy };
 
   const user: UserData = {
     id: 'u1',
@@ -43,6 +45,11 @@ describe('UserSupplyDetails', () => {
         .and.callFake((_id: string, pilar: string) => of(pilar === 'human-design')),
       createFullPillar: jasmine.createSpy().and.returnValue(of(null)),
     };
+    dnaStatus = {
+      getStatusByUserId: jasmine
+        .createSpy()
+        .and.returnValue(of({ human_design: false, numerology: false, astrology: false })),
+    };
     await TestBed.configureTestingModule({
       imports: [UserSupplyDetails],
       providers: [
@@ -54,6 +61,7 @@ describe('UserSupplyDetails', () => {
         { provide: PilarRevisaoService, useValue: revisao },
         { provide: SupplyService, useValue: supply },
         { provide: LoginService, useValue: login },
+        { provide: DnaStatusService, useValue: dnaStatus },
       ],
     }).compileComponents();
 
@@ -115,6 +123,23 @@ describe('UserSupplyDetails', () => {
       await render();
       expect(revisao.preencher).toHaveBeenCalledWith('astrology', 'u1');
       expect(el.querySelectorAll('app-map-row')[2].textContent).toContain('A revisar');
+    });
+
+    it('o formulário do pilar só carrega ao abrir: vê o pilar recém-preenchido', async () => {
+      await render();
+      // Antes de abrir nenhum pilar, nenhum formulário consulta a situação.
+      expect(dnaStatus.getStatusByUserId).not.toHaveBeenCalled();
+      pilares['astrology'] = { id: 'as', revisao: 'a_revisar' };
+      await fixture.componentInstance.preencher('astrology');
+      fixture.componentInstance.openModal.set('astrology');
+      await render();
+      expect(dnaStatus.getStatusByUserId).toHaveBeenCalledTimes(1);
+      fixture.componentInstance.fechar();
+      await render();
+      fixture.componentInstance.openModal.set('astrology');
+      await render();
+      // Cada abertura lê de novo (o pilar pode ter mudado entre uma e outra).
+      expect(dnaStatus.getStatusByUserId).toHaveBeenCalledTimes(2);
     });
 
     it('cidade fora da lista (422): abre o cadastro com a mensagem', async () => {
