@@ -64,18 +64,27 @@
           <input type="time" formControlName="birthTime" />
         </app-field>
       </div>
-      <div class="grid grid-cols-[3fr_1fr] gap-3">
-        <app-field label="Cidade de nascimento">
-          <input type="text" formControlName="birthCity" />
-        </app-field>
+      <div class="grid grid-cols-[1fr_3fr] gap-3">
         <app-field label="UF">
-          <select formControlName="birthUf">
+          <select formControlName="birthUf" (change)="aoTrocarUf()">
             <option value="">UF</option>
             @for (uf of ufs; track uf) {
               <option [value]="uf">{{ uf }}</option>
             }
           </select>
         </app-field>
+        <app-field
+          label="Cidade de nascimento"
+          [hint]="cidadeForaDaLista() ? dicaForaDaLista : 'Digite para buscar na lista da UF'"
+          [messages]="mensagensDaCidade"
+        >
+          <input type="text" formControlName="birthCity" list="cidades-da-uf" autocomplete="off" />
+        </app-field>
+        <datalist id="cidades-da-uf">
+          @for (m of municipios(); track m.ibge) {
+            <option [value]="m.nome"></option>
+          }
+        </datalist>
       </div>
       @if (!isEditing()) {
         <app-field label="E-mail de acesso" hint="Ex.: nome@exemplo.com">
