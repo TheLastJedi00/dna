@@ -23,8 +23,8 @@ export class MapRow {
   icon = input<string>('');
   /** Situação do item (ex.: "Dados salvos"), em selo abaixo do texto. */
   status = input<string>('');
-  /** Tom do selo: `saved`, `done`, `off` ou vazio (neutro). */
-  statusTone = input<'' | 'saved' | 'done' | 'off'>('');
+  /** Tom do selo: `review`, `saved`, `done`, `off` ou vazio (neutro). */
+  statusTone = input<'' | 'review' | 'saved' | 'done' | 'off'>('');
   /** Linha menor, para "Sua conta". */
   compact = input<boolean>(false);
   action = output<void>();

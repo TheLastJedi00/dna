@@ -7,9 +7,12 @@ import { AstrologyForm } from './astrology-form';
 import { AstrologyService } from '../../../core/services/astrology.service';
 import { DnaStatusService } from '../../../core/services/dna-status.service';
 import { SupplyService } from '../../../core/services/supply.service';
+import { PilarRevisaoService } from '../../../core/services/pilar-revisao.service';
 import { LeituraAstrologica } from '../../../core/models/astrology.model';
 
 describe('AstrologyForm', () => {
+  const revisao = jasmine.createSpyObj('PilarRevisaoService', ['confirmar']);
+  let dnaStatus: { getStatusByUserId: jasmine.Spy };
   let component: AstrologyForm;
   let fixture: ComponentFixture<AstrologyForm>;
   let astroService: jasmine.SpyObj<AstrologyService>;
@@ -18,6 +21,7 @@ describe('AstrologyForm', () => {
   const pontos = () => form().controls.pontos.controls;
 
   beforeEach(async () => {
+    dnaStatus = { getStatusByUserId: jasmine.createSpy().and.returnValue(of(null)) };
     astroService = jasmine.createSpyObj('AstrologyService', [
       'createAstrologyByUser',
       'getByUserId',
@@ -31,7 +35,8 @@ describe('AstrologyForm', () => {
       providers: [
         provideZonelessChangeDetection(),
         { provide: AstrologyService, useValue: astroService },
-        { provide: DnaStatusService, useValue: { getStatusByUserId: () => of(null) } },
+        { provide: DnaStatusService, useValue: dnaStatus },
+        { provide: PilarRevisaoService, useValue: revisao },
         {
           provide: SupplyService,
           useValue: { isSupplyForThisUser: () => of(false), createFullPillar: () => of(null) },
@@ -138,5 +143,50 @@ describe('AstrologyForm', () => {
     expect(el.textContent).toContain('5 planetas');
     expect(el.textContent).toContain('1 planeta');
     expect(el.textContent).not.toContain('1 planetas');
+  });
+
+  describe('pilar preenchido automaticamente (spec 012)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const abrir = async (dados: Partial<LeituraAstrologica>) => {
+      dnaStatus.getStatusByUserId.and.returnValue(
+        of({ human_design: false, numerology: false, astrology: true }),
+      );
+      astroService.getByUserId.and.returnValue(of(dados as LeituraAstrologica));
+      revisao.confirmar.and.returnValue(of(undefined));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    it('"A revisar": faixa, "Confirmar sem alterar" e gerar análise desabilitado', async () => {
+      await abrir({ id: 'as1', revisao: 'a_revisar' });
+      expect(el().querySelector('app-pillar-review')!.textContent).toContain(
+        'Preenchido automaticamente a partir do cadastro. Confira cada campo e salve.',
+      );
+      const gerar = Array.from(el().querySelectorAll('button')).find((b) =>
+        b.textContent!.includes('Gerar Análise do DNA'),
+      )!;
+      expect(gerar.disabled).toBe(true);
+      expect(el().textContent).toContain('Confirme os dados do pilar antes de gerar a análise');
+    });
+
+    it('"Confirmar sem alterar" chama a API com o id do pilar', async () => {
+      await abrir({ id: 'as1', revisao: 'a_revisar' });
+      const confirmar = Array.from(el().querySelectorAll('button')).find((b) =>
+        b.textContent!.includes('Confirmar sem alterar'),
+      )!;
+      confirmar.click();
+      await fixture.whenStable();
+      expect(revisao.confirmar).toHaveBeenCalledWith('astrology', 'as1');
+    });
+
+    it('revisado: sem faixa e gerar análise habilitado', async () => {
+      await abrir({ id: 'as1', revisao: 'revisado' });
+      expect(el().querySelector('.pillar-review')).toBeNull();
+      const gerar = Array.from(el().querySelectorAll('button')).find((b) =>
+        b.textContent!.includes('Gerar Análise do DNA'),
+      )!;
+      expect(gerar.disabled).toBe(false);
+    });
   });
 });

@@ -5,9 +5,9 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 
-import { UserSupplyDetails } from './user-supply-details';
+import { MENSAGEM_ESCOLHER_CIDADE, UserSupplyDetails } from './user-supply-details';
 import { UserService } from '../../core/services/user.service';
-import { DnaStatusService } from '../../core/services/dna-status.service';
+import { PilarRevisaoService } from '../../core/services/pilar-revisao.service';
 import { SupplyService } from '../../core/services/supply.service';
 import { LoginService } from '../../core/services/login.service';
 import { UserData } from '../../core/models/userdata.model';
@@ -15,7 +15,8 @@ import { FakeLoginService } from '../../testing/fake-login-service';
 
 describe('UserSupplyDetails', () => {
   let fixture: ComponentFixture<UserSupplyDetails>;
-  let status: { getStatusByUserId: jasmine.Spy };
+  let revisao: { doUsuario: jasmine.Spy; preencher: jasmine.Spy; confirmar: jasmine.Spy };
+  let pilares: Record<string, object | null>;
   let supply: { isSupplyForThisUser: jasmine.Spy; createFullPillar: jasmine.Spy };
 
   const user: UserData = {
@@ -30,10 +31,11 @@ describe('UserSupplyDetails', () => {
   beforeEach(async () => {
     const login = new FakeLoginService();
     login.loginAs('m1', 'gestao@dna.com', ['ADMIN'], true);
-    status = {
-      getStatusByUserId: jasmine
-        .createSpy()
-        .and.returnValue(of({ human_design: true, numerology: true, astrology: false })),
+    pilares = { 'human-design': { id: 'hd' }, numerology: { id: 'num' }, astrology: null };
+    revisao = {
+      doUsuario: jasmine.createSpy().and.callFake((p: string) => of(pilares[p])),
+      preencher: jasmine.createSpy().and.returnValue(of(undefined)),
+      confirmar: jasmine.createSpy(),
     };
     supply = {
       isSupplyForThisUser: jasmine
@@ -49,7 +51,7 @@ describe('UserSupplyDetails', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: UserService, useValue: { findUserById: () => of(user) } },
-        { provide: DnaStatusService, useValue: status },
+        { provide: PilarRevisaoService, useValue: revisao },
         { provide: SupplyService, useValue: supply },
         { provide: LoginService, useValue: login },
       ],
@@ -81,12 +83,58 @@ describe('UserSupplyDetails', () => {
     expect(linhas[2]).toContain('Não preenchido');
   });
 
-  it('usuário sem status (404): os três como não preenchidos', async () => {
-    status.getStatusByUserId.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 404 })),
-    );
+  it('usuário sem pilares: os três como não preenchidos', async () => {
+    pilares = { 'human-design': null, numerology: null, astrology: null };
     const el = await render();
     expect(el.querySelectorAll('.status-badge').length).toBe(3);
     expect(supply.isSupplyForThisUser).not.toHaveBeenCalled();
+  });
+
+  describe('preenchimento automático (spec 012)', () => {
+    const botoes = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.pilar-preencher'));
+
+    it('"A revisar" antes de "Dados salvos", sem consultar a análise', async () => {
+      pilares['human-design'] = { id: 'hd', revisao: 'a_revisar' };
+      const el = await render();
+      const selo = el.querySelectorAll('app-map-row')[0].querySelector('.status-badge')!;
+      expect(selo.textContent).toContain('A revisar');
+      expect(selo.classList).toContain('is-review');
+      expect(supply.isSupplyForThisUser).not.toHaveBeenCalledWith('u1', 'human-design');
+    });
+
+    it('só o pilar não preenchido tem "Preencher automaticamente"', async () => {
+      const el = await render();
+      expect(botoes(el).map((b) => b.textContent!.trim())).toEqual(['Preencher automaticamente']);
+    });
+
+    it('preencher chama a API e recarrega a situação', async () => {
+      const el = await render();
+      pilares['astrology'] = { id: 'as', revisao: 'a_revisar' };
+      botoes(el)[0].click();
+      await render();
+      expect(revisao.preencher).toHaveBeenCalledWith('astrology', 'u1');
+      expect(el.querySelectorAll('app-map-row')[2].textContent).toContain('A revisar');
+    });
+
+    it('cidade fora da lista (422): abre o cadastro com a mensagem', async () => {
+      revisao.preencher.and.returnValue(throwError(() => new HttpErrorResponse({ status: 422 })));
+      const el = await render();
+      botoes(el)[0].click();
+      await render();
+      expect(el.querySelector('[role=alert]')!.textContent).toContain(MENSAGEM_ESCOLHER_CIDADE);
+      expect(el.querySelector('app-new-user-form form')).not.toBeNull();
+    });
+
+    it('dados de nascimento alterados depois da revisão: aviso no pilar', async () => {
+      pilares['numerology'] = { id: 'num', revisao: 'revisado', nascimentoAlterado: true };
+      const el = await render();
+      expect(el.querySelectorAll('.pilar')[1].textContent).toContain(
+        'Os dados de nascimento mudaram',
+      );
+      expect(el.querySelectorAll('.pilar')[0].textContent).not.toContain(
+        'Os dados de nascimento mudaram',
+      );
+    });
   });
 });

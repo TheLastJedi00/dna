@@ -17,6 +17,7 @@
   @default {
     @if (dnaStatus()?.human_design && !isEditing()) {
       <div class="bg-white dna-data">
+        <app-pillar-review [aRevisar]="aRevisar()" (confirmar)="confirmar()" />
         @if (outdatedPillar()) {
           <div class="outdated-warning">
             <p>
@@ -169,6 +170,15 @@
             text="Ver Análise do DNA"
             align="center"
           ></app-icon-text-button>
+        } @else if (aRevisar()) {
+          <app-icon-text-button
+            [disabled]="true"
+            icon="sparkles"
+            text="Gerar Análise do DNA"
+            class="w-full bg-secondary text-white rounded-xl opacity-60"
+            align="center"
+          ></app-icon-text-button>
+          <p class="form-hint generate-blocked">{{ textoGerarBloqueado }}</p>
         } @else {
           <app-icon-text-button
             (click)="createAllSupply()"

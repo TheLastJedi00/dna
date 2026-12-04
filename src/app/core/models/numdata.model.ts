@@ -1,3 +1,5 @@
+import { CamposDeRevisao } from './revisao.model';
+
 export interface PeriodoNumerologico {
   inicio: number;
   fim: number | string;
@@ -5,11 +7,11 @@ export interface PeriodoNumerologico {
 }
 
 export interface AnoPessoal {
-    numero: number,
-    validade: string
+  numero: number;
+  validade: string;
 }
 
-export interface NumerologyData {
+export interface NumerologyData extends CamposDeRevisao {
   /** Id do documento; vem no GET e é a chave do PATCH de edição. */
   id?: string;
   userId: string;

@@ -1,4 +1,4 @@
-import { inject, signal } from '@angular/core';
+import { computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -6,6 +6,8 @@ import { loadState } from '../../core/utils/load-state';
 import { DnaStatus } from '../../core/models/dna-status.model';
 import { DnaStatusService } from '../../core/services/dna-status.service';
 import { SupplyService } from '../../core/services/supply.service';
+import { PilarRevisaoService } from '../../core/services/pilar-revisao.service';
+import { CamposDeRevisao, estaARevisar } from '../../core/models/revisao.model';
 
 export type Pillar = 'astrology' | 'human-design' | 'numerology';
 
@@ -29,6 +31,7 @@ export abstract class PillarFormBase {
   readonly router = inject(Router);
   private readonly dnaStatusService = inject(DnaStatusService);
   private readonly supplyService = inject(SupplyService);
+  private readonly revisaoService = inject(PilarRevisaoService);
 
   readonly userId = signal('');
   /** Leitura inicial: status do DNA → (se cadastrado) dados do pilar + supply. */
@@ -38,6 +41,26 @@ export abstract class PillarFormBase {
   readonly loadingMessage = signal<string | null>(null);
   readonly dnaStatus = signal<DnaStatus | null>(null);
   readonly isSupplyCreated = signal(false);
+
+  /** Origem e revisão do pilar carregado (spec 012); cada form informa. */
+  readonly dadosDeRevisao = signal<(CamposDeRevisao & { id?: string }) | null>(null);
+  /** Preenchido automaticamente e ainda não conferido: sem gerar análise. */
+  readonly aRevisar = computed(() => estaARevisar(this.dadosDeRevisao()));
+
+  /** "Confirmar sem alterar" (spec 012, Estratégia 6). */
+  async confirmar(): Promise<void> {
+    const id = this.dadosDeRevisao()?.id;
+    if (!id) return;
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(this.revisaoService.confirmar(this.pillar, id));
+      await this.reload();
+    } catch {
+      // erro HTTP exibido pelo errorInterceptor global
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
 
   /** true enquanto o analista reedita os dados já cadastrados do pilar. */
   readonly isEditing = signal(false);
@@ -95,13 +118,9 @@ export abstract class PillarFormBase {
 
   async createAllSupply(): Promise<void> {
     this.isLoading.set(true);
-    this.loadingMessage.set(
-      'Isso pode levar alguns minutos, não feche a página.',
-    );
+    this.loadingMessage.set('Isso pode levar alguns minutos, não feche a página.');
     try {
-      await firstValueFrom(
-        this.supplyService.createFullPillar(this.pillar, this.userId()),
-      );
+      await firstValueFrom(this.supplyService.createFullPillar(this.pillar, this.userId()));
       // O conteúdo acabou de ser refeito com os dados atuais: o aviso caduca.
       this.outdatedPillar.set(false);
       alert('Dados Gerados com Sucesso!');

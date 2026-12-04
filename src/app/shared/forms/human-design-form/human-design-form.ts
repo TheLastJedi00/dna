@@ -22,6 +22,7 @@ import { Skeleton } from '../../feedback/skeleton/skeleton';
 import { LoadError } from '../../feedback/load-error/load-error';
 import { DnaStatus } from '../../../core/models/dna-status.model';
 import { PillarFormBase } from '../pillar-form.base';
+import { PillarReview, TEXTO_GERAR_BLOQUEADO } from '../pillar-review/pillar-review';
 import { Parcial } from '../../../core/models/parcial';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstadoCentro, gradeParaTexto, textoParaGrade } from '../../../core/utils/centros';
@@ -45,6 +46,7 @@ import {
 @Component({
   selector: 'app-human-design-form',
   imports: [
+    PillarReview,
     IconTextButton,
     ɵInternalFormsSharedModule,
     ReactiveFormsModule,
@@ -59,6 +61,7 @@ import {
   styleUrl: './human-design-form.scss',
 })
 export class HumanDesignForm extends PillarFormBase implements OnInit {
+  protected readonly textoGerarBloqueado = TEXTO_GERAR_BLOQUEADO;
   protected readonly pillar = 'human-design' as const;
   private readonly fb = inject(FormBuilder);
   private readonly hdService = inject(HumanDesignService);
@@ -238,7 +241,9 @@ export class HumanDesignForm extends PillarFormBase implements OnInit {
   }
 
   protected async loadPillarData(): Promise<void> {
-    this.humanDesignData.set(await firstValueFrom(this.hdService.getByUserId(this.userId())));
+    const dados = await firstValueFrom(this.hdService.getByUserId(this.userId()));
+    this.humanDesignData.set(dados);
+    this.dadosDeRevisao.set(dados);
   }
 
   /** Repõe no formulário os dados já cadastrados, para a reedição. */
