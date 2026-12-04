@@ -192,4 +192,34 @@ describe('NewUserForm', () => {
       );
     });
   });
+
+  describe('cadastro antigo com cidade fora da lista (spec 012, T7.3)', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    it('o texto aparece, é aceito, e a dica pede para escolher na lista', async () => {
+      const users = TestBed.inject(UserService);
+      const update = spyOn(users, 'updateUser').and.returnValue(of({} as UserData));
+      fixture.componentRef.setInput('user', {
+        id: 'u1',
+        fullName: 'Ana',
+        birthDate: '2000-01-01',
+        birthTime: '00:00',
+        birthPlace: 'Floripa-SC',
+      } as UserData);
+      fixture.componentRef.setInput('open', true);
+      await fixture.whenStable();
+      TestBed.inject(HttpTestingController)
+        .expectOne((r) => r.url === `${environment.apiUrl}/municipios`)
+        .flush([{ ibge: 4205407, nome: 'Florianópolis' }]);
+      await fixture.whenStable();
+      const cidade = component['createUserForm'].controls.birthCity;
+      expect(cidade.value).toBe('Floripa');
+      expect(cidade.valid).toBe(true);
+      expect(el().textContent).toContain(DICA_CIDADE_FORA_DA_LISTA);
+      await component.submit();
+      const enviado = update.calls.mostRecent().args[1];
+      expect(enviado.birthPlace).toBe('Floripa-SC');
+      expect(enviado.birthPlaceIbge).toBeUndefined();
+    });
+  });
 });
