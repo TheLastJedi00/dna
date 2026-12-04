@@ -109,11 +109,13 @@ describe('AstrologyForm', () => {
     });
   });
 
-  it('elementos: quantidade de planetas de 0 a 10', () => {
+  it('elementos: quantidade de pontos de 0 a 14 (tabela do astro.com)', () => {
     const agua = form().controls.elementos_agua;
     agua.setValue(0);
     expect(agua.valid).toBe(true);
-    agua.setValue(11);
+    agua.setValue(14);
+    expect(agua.valid).toBe(true);
+    agua.setValue(15);
     expect(agua.hasError('inteiroEntre')).toBe(true);
     agua.setValue(1.5);
     expect(agua.hasError('inteiroEntre')).toBe(true);
