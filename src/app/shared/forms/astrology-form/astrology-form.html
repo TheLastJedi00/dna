@@ -161,15 +161,18 @@
 
         <fieldset id="astro-elementos" class="form-section">
           <legend>Elementos</legend>
-          <p class="form-hint">Quantos planetas o mapa tem em cada elemento, de 0 a 10.</p>
+          <p class="form-hint">
+            Como na tabela de elementos do astro.com: planetas, Nodo, Quíron, Ascendente e Meio do
+            Céu em cada elemento, de 0 a 14.
+          </p>
           <div class="form-grid">
             @for (elemento of elementos; track elemento[0]) {
-              <app-field [label]="elemento[1]" hint="Número de planetas">
+              <app-field [label]="elemento[1]" hint="Número de pontos">
                 <input
                   type="number"
                   inputmode="numeric"
                   min="0"
-                  max="10"
+                  [max]="maxPorElemento"
                   [formControlName]="elemento[0]"
                 />
               </app-field>
