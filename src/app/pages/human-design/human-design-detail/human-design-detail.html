@@ -2,7 +2,7 @@
   @if (config(); as conf) {
     <div animate.enter="slide-in">
       <app-intro-card
-        [title]="conf.title"
+        [title]="moduleTitle()"
         [singleIntro]="conf.singleIntro ?? null"
         [intro]="conf.arrayIntro ?? null"
       ></app-intro-card>

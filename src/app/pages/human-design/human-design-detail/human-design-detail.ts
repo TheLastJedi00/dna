@@ -7,6 +7,7 @@ import { ListsCardGrid } from '../../../shared/grid/lists-card-grid/lists-card-g
 import { loadState } from '../../../core/utils/load-state';
 import { fetchSupplyTopics } from '../../../core/utils/supply-topics';
 import { PillarLoad } from '../../../shared/feedback/pillar-load/pillar-load';
+import { secaoDaUsuaria } from '../../../core/constants/supply-catalog';
 import { VerticalAccordion } from '../../../shared/accordions/vertical-accordion/vertical-accordion';
 
 interface AccordionConfig {
@@ -14,9 +15,8 @@ interface AccordionConfig {
   content: string;
 }
 
+/** Textos fixos de introdução da página; título e módulo vêm do catálogo. */
 interface ModuleConfig {
-  title: string;
-  supplyModule: string;
   singleIntro?: string;
   arrayIntro?: string[];
   accordions?: AccordionConfig[];
@@ -41,7 +41,9 @@ export class HumanDesignDetail implements OnInit {
   readonly content = loadState(
     () =>
       fetchSupplyTopics(
-        this.supplyModules.map((m) => () => this.supplyService.getHumanDesignModule(this.userId(), m)),
+        this.supplyModules.map(
+          (m) => () => this.supplyService.getHumanDesignModule(this.userId(), m),
+        ),
       ),
     { isEmpty: (topics) => topics.length === 0 },
   );
@@ -50,11 +52,10 @@ export class HumanDesignDetail implements OnInit {
     this.unknownModule() ? 'Módulo não encontrado.' : 'Conteúdo ainda não disponível.',
   );
   config = signal<ModuleConfig | null>(null);
+  readonly moduleTitle = signal('');
 
   private readonly MODULE_CONFIG: Record<string, ModuleConfig> = {
     'tipo-aurico': {
-      title: 'Tipo Áurico, Estratégia, Assinatura e Não-Ser',
-      supplyModule: 'tipo-aurico',
       singleIntro: `Dentro do Sistema do Desenho Humano, você tem acesso
 a uma sabedoria energética única que te mostra como flui
 a sua energia, qual o seu papel no mundo, como tomar
@@ -88,19 +89,19 @@ verdadeira.`,
         </ol>
         <p class="mt-4 text-black/70">
           Além disso, há também uma variação do Tipo Geradora que é a <b>Geradora Manifestante</b>.
-        </p>`
+        </p>`,
         },
         {
           title: 'Estratégia',
           content: `<p>É o seu modo natural de interagir com a vida. Cada Tipo
         tem uma Estratégia que, quando respeitada, abre caminhos
-        e evita resistência.</p>`
+        e evita resistência.</p>`,
         },
         {
           title: 'Assinatura',
           content: `<p>É o sentimento que te mostra que você está vivendo
 alinhada com a sua energia. É a sua sensação de paz
-    interna e coerência com o seu propósito.</p>`
+    interna e coerência com o seu propósito.</p>`,
         },
         {
           title: 'Tema do Não-Ser',
@@ -109,20 +110,18 @@ surge quando você está fora do seu caminho, tentando ser
 quem não é, ou cedendo a pressões externas.<br/><br/>
 Saber esses quatro elementos e vivê-los com consciência é
 como ter uma bússola energética para tudo na sua vida e
-    no seu negócio.</p>`
-        }
-      ]
+    no seu negócio.</p>`,
+        },
+      ],
     },
-    'autoridade': {
-      title: 'Autoridade',
-      supplyModule: 'autoridade',
+    autoridade: {
       arrayIntro: [
         'Dentro do Desenho Humano, a Autoridade representa o seu centro interno de tomada de decisão, o lugar da sua energia (não da mente) onde mora a sua verdade.',
         'Quando você toma decisões a partir da sua Autoridade, você age em alinhamento com a sua energia, e a vida começa a fluir com menos resistência.',
         'Quando você ignora sua Autoridade Interna e decide com base em pressões externas, medos ou mente racional, geralmente o resultado é desconforto, frustração ou arrependimento.',
         'É importante entender que, segundo o Desenho Humano, a mente nunca deve ser usada para tomar decisões pessoais. Ela é ótima para observar, aprender, ensinar, planejar e comunicar — mas quando colocamos a mente no trono das decisões, acabamos nos desconectando da nossa sabedoria corporal.',
         'Cada pessoa tem uma Autoridade específica, baseada na configuração dos seus centros energéticos.',
-        'Isso quer dizer que não existe uma fórmula universal: cada corpo tem um tipo de sabedoria própria, e é isso que torna cada jornada tão única.'
+        'Isso quer dizer que não existe uma fórmula universal: cada corpo tem um tipo de sabedoria própria, e é isso que torna cada jornada tão única.',
       ],
       accordions: [
         {
@@ -134,18 +133,16 @@ como ter uma bússola energética para tudo na sua vida e
   <p><b>Auto-Projetada:</b> Você acessa sua verdade ao escutar a si mesma falando. Decisões vêm pela verbalização do que ressoa.</p>
   <p><b>Caixa de Ressonância / Mental / Ambiental:</b> Mais comum em Projetores com Centro Ajna definido e Centro da Autoridade indefinido. A decisão se dá ao falar com outras pessoas e observar como certas ideias ressoam no ambiente.</p>
   <p><b>Ciclo Lunar (Refletores):</b> As decisões devem ser feitas em ciclos completos de 28 dias. A clareza vem com o tempo e os ciclos.</p>
-`
-        }
-      ]
+`,
+        },
+      ],
     },
-    'perfil': {
-      title: 'Perfil',
-      supplyModule: 'perfil',
+    perfil: {
       arrayIntro: [
         'No Desenho Humano, o Perfil é uma das peças mais importantes do seu mapa. Ele revela como você vive a sua experiência humana, como aprende, como se conecta com os outros e como constrói sua identidade no mundo.',
         'Se o Tipo Áurico fala sobre a sua energia e forma de agir, o Perfil mostra o papel que você representa nessa vida — a sua "roupagem de alma".',
         'Cada pessoa nasce com um Perfil composto por duas Linhas — a primeira vem da posição do Sol na sua Personalidade (consciente) e a segunda vem do Sol no seu Desenho (inconsciente). Essa combinação forma um arco narrativo da sua jornada: como você se enxerga + como o mundo te enxerga + como você age no mundo.',
-        'Existem 12 Perfis possíveis no Desenho Humano, cada um formado por combinações entre as 6 Linhas de base. Cada linha representa uma frequência arquetípica, um modo de ser e se mover.'
+        'Existem 12 Perfis possíveis no Desenho Humano, cada um formado por combinações entre as 6 Linhas de base. Cada linha representa uma frequência arquetípica, um modo de ser e se mover.',
       ],
       accordions: [
         {
@@ -155,21 +152,19 @@ como ter uma bússola energética para tudo na sua vida e
   <p><b>Linha 3 – O Martir / Experimentador:</b> Aprende pela tentativa e erro, precisa liberdade para testar.</p>
   <p><b>Linha 4 – O Influenciador / Amigo:</b> Cresce por meio das suas conexões próximas e redes de apoio.</p>
   <p><b>Linha 5 – O Herói / Solucionador:</b> Resolve problemas dos outros, tem aura projetada e magnética.</p>
-  <p><b>Linha 6 – O Exemplo / Modelo de Vida:</b> Vive em três fases e se torna um guia sábio depois dos 50 anos.</p>`
-        }
+  <p><b>Linha 6 – O Exemplo / Modelo de Vida:</b> Vive em três fases e se torna um guia sábio depois dos 50 anos.</p>`,
+        },
       ],
       paragraphsAfter: [
-        'O Perfil é como o "caminho da sua atuação no palco da vida" — e quando você vive de acordo com ele, sente-se coerente, leve e potente. Quando ignora ou tenta viver o Perfil de outra pessoa, sente-se deslocada, drenada ou desconectada.'
-      ]
+        'O Perfil é como o "caminho da sua atuação no palco da vida" — e quando você vive de acordo com ele, sente-se coerente, leve e potente. Quando ignora ou tenta viver o Perfil de outra pessoa, sente-se deslocada, drenada ou desconectada.',
+      ],
     },
-    'encarnacao': {
-      title: 'Cruz Da Encarnação',
-      supplyModule: 'encarnacao',
+    encarnacao: {
       arrayIntro: [
         'A Cruz da Encarnação é a composição energética do seu propósito maior nesta vida.',
         'Ela representa o campo de força que sustenta o seu caminho de alma — aquilo que você naturalmente emana, realiza, transforma e ativa no mundo ao viver alinhada com sua essência.',
         'Ela é formada pela combinação dos 4 Portões ativados pelo Sol e pela Terra na sua Personalidade e no seu Desenho. Essa composição cria uma assinatura única — a forma como a sua energia impacta o mundo.',
-        'Além disso, cada Cruz pertence a um dos Quartos de Cruz da Mandala do Rave, que indica o campo temático da sua missão de alma, e também a um dos Grupos de Destino.'
+        'Além disso, cada Cruz pertence a um dos Quartos de Cruz da Mandala do Rave, que indica o campo temático da sua missão de alma, e também a um dos Grupos de Destino.',
       ],
       accordions: [
         {
@@ -177,67 +172,61 @@ como ter uma bússola energética para tudo na sua vida e
           content: `<p>Os Grupos de Destino representam o tipo de jornada que sua alma escolheu viver nesta vida. Existem três:</p>
   <p><b>Ângulo Direito (Destino Pessoal):</b> Você está aqui para depender diretamente de interações cármicas. Seu propósito se manifesta ao viver a sua verdade.</p>
   <p><b>Justaposição (Destino Fixo):</b> Você vem com um foco específico. Costuma ser um "elo" entre o destino pessoal e o coletivo.</p>
-  <p><b>Ângulo Esquerdo (Destino Transpessoal):</b> Você veio para servir ao coletivo. Seu propósito se revela através de relacionamentos e trocas.</p>`
-        }
-      ]
+  <p><b>Ângulo Esquerdo (Destino Transpessoal):</b> Você veio para servir ao coletivo. Seu propósito se revela através de relacionamentos e trocas.</p>`,
+        },
+      ],
     },
     'centros-definidos': {
-      title: 'Centros Definidos',
-      supplyModule: 'centros-definidos',
       arrayIntro: [
         'No Desenho Humano, os Centros Energéticos representam áreas específicas do seu campo energético e do seu corpo físico.',
         'Eles são inspirados pelos centros dos sistemas hindu (chakras), cabalístico (Árvore da Vida) e chinês (I Ching), e compõem o que chamamos de Corpo Gráfico — o mapa único da sua energia.',
         'Existem 9 Centros no Desenho Humano, e cada um está relacionado a: uma função psicoespiritual específica; uma parte biológica do corpo; uma forma de expressão ou percepção energética.',
-        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.'
+        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.',
       ],
       accordions: [
         {
           title: 'Centros Definidos',
-          content: `Representam áreas da sua vida onde você é consistente, estável e autossuficiente. Você emite energia por esses centros. São seus pontos de firmeza e assinatura energética.`
-        }
+          content: `Representam áreas da sua vida onde você é consistente, estável e autossuficiente. Você emite energia por esses centros. São seus pontos de firmeza e assinatura energética.`,
+        },
       ],
       paragraphsAfter: [
-        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.'
-      ]
+        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.',
+      ],
     },
     'centros-indefinidos': {
-      title: 'Centros Indefinidos',
-      supplyModule: 'centros-indefinidos',
       arrayIntro: [
         'No Desenho Humano, os Centros Energéticos representam áreas específicas do seu campo energético e do seu corpo físico.',
         'Eles são inspirados pelos centros dos sistemas hindu (chakras), cabalístico (Árvore da Vida) e chinês (I Ching), e compõem o que chamamos de Corpo Gráfico — o mapa único da sua energia.',
         'Existem 9 Centros no Desenho Humano, e cada um está relacionado a: uma função psicoespiritual específica; uma parte biológica do corpo; uma forma de expressão ou percepção energética.',
-        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.'
+        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.',
       ],
       accordions: [
         {
           title: 'Centros Indefinidos',
-          content: `Com canais parcialmente ativados, eles representam áreas onde você é influenciável, pois absorve, amplia e reflete a energia dos outros. Aqui você aprende por contraste.`
-        }
+          content: `Com canais parcialmente ativados, eles representam áreas onde você é influenciável, pois absorve, amplia e reflete a energia dos outros. Aqui você aprende por contraste.`,
+        },
       ],
       paragraphsAfter: [
-        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.'
-      ]
+        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.',
+      ],
     },
     'centros-abertos': {
-      title: 'Centros Abertos',
-      supplyModule: 'centros-abertos',
       arrayIntro: [
         'No Desenho Humano, os Centros Energéticos representam áreas específicas do seu campo energético e do seu corpo físico.',
         'Eles são inspirados pelos centros dos sistemas hindu (chakras), cabalístico (Árvore da Vida) e chinês (I Ching), e compõem o que chamamos de Corpo Gráfico — o mapa único da sua energia.',
         'Existem 9 Centros no Desenho Humano, e cada um está relacionado a: uma função psicoespiritual específica; uma parte biológica do corpo; uma forma de expressão ou percepção energética.',
-        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.'
+        'Esses Centros podem aparecer de três formas: Definidos, Indefinidos ou Abertos.',
       ],
       accordions: [
         {
           title: 'Centros Abertos',
-          content: `Sem nenhum canal conectado a eles, são espaços de extrema sensibilidade e sabedoria potencial — se você aprender a navegar neles com consciência.`
-        }
+          content: `Sem nenhum canal conectado a eles, são espaços de extrema sensibilidade e sabedoria potencial — se você aprender a navegar neles com consciência.`,
+        },
       ],
       paragraphsAfter: [
-        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.'
-      ]
-    }
+        'Compreender seus Centros é fundamental para entender como você opera energeticamente, onde você tem estabilidade, onde você pode se perder, e onde você tem sabedoria natural ao observar os outros.',
+      ],
+    },
   };
 
   async ngOnInit() {
@@ -246,15 +235,17 @@ como ter uma bússola energética para tudo na sua vida e
     this.userId.set(userId);
     this.moduleKey.set(module);
 
+    const secao = secaoDaUsuaria('human-design', module);
     const config = this.MODULE_CONFIG[module];
-    if (!config) {
+    if (!secao || !config) {
       this.unknownModule.set(true);
       this.content.set([]);
       return;
     }
 
     this.config.set(config);
-    this.supplyModules = [config.supplyModule];
+    this.moduleTitle.set(secao.titulo);
+    this.supplyModules = [...secao.modulos];
     await this.content.load();
   }
 }
