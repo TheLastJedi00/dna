@@ -158,6 +158,21 @@ export class UserSupplyDetails implements OnInit {
     return s ? TOM_STATUS[s.status] : '';
   }
 
+  /**
+   * Spec 013: link para a análise do pilar na gestão. Aparece com a análise
+   * gerada — ou quando a situação dos pilares não pôde ser lida (hoje, a
+   * Analista: as leituras do pilar e do `check` ainda são só ADMIN/MANAGER);
+   * a tela da análise trata o "ainda não gerada".
+   */
+  protected podeVerAnalise(pilar: Pilar): boolean {
+    if (this.status.status() === 'error') return true;
+    return this.situacao(pilar)?.status === 'gerado';
+  }
+
+  abrirAnalise(pilar: Pilar | 'perfect-plain') {
+    this.router.navigate(['/user-supply', this.userId(), 'analise', pilar]);
+  }
+
   /** "Preencher automaticamente" um pilar vazio (spec 012, Estratégia 7). */
   async preencher(pilar: Pilar) {
     this.preenchendo.set(pilar);

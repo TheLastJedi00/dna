@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
@@ -160,6 +160,42 @@ describe('UserSupplyDetails', () => {
       expect(el.querySelectorAll('.pilar')[0].textContent).not.toContain(
         'Os dados de nascimento mudaram',
       );
+    });
+  });
+
+  describe('análise na gestão (spec 013)', () => {
+    const links = (el: HTMLElement) =>
+      [...el.querySelectorAll<HTMLButtonElement>('.pilar-analise')].map((b) =>
+        b.getAttribute('aria-label'),
+      );
+
+    it('"Ver e editar análise" só no pilar com a análise gerada', async () => {
+      const el = await render();
+      expect(links(el)).toEqual(['Ver e editar análise de Desenho Humano']);
+    });
+
+    it('o link abre user-supply/:userId/analise/:pilar', async () => {
+      const el = await render();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate').and.resolveTo(true);
+      el.querySelector<HTMLButtonElement>('.pilar-analise')!.click();
+      expect(router.navigate).toHaveBeenCalledWith([
+        '/user-supply',
+        'u1',
+        'analise',
+        'human-design',
+      ]);
+    });
+
+    it('situação ilegível (403 da Analista): links dos 3 pilares e do Plano Perfeito', async () => {
+      revisao.doUsuario.and.returnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+      const el = await render();
+      expect(links(el)).toEqual([
+        'Ver e editar análise de Desenho Humano',
+        'Ver e editar análise de Numerologia',
+        'Ver e editar análise de Astrologia',
+        'Ver e editar análise do Plano Perfeito',
+      ]);
     });
   });
 });
