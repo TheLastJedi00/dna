@@ -1,0 +1,167 @@
+// Tópico da análise na gestão (spec 013). A leitura repete o visual do
+// topic-list-card (linha dentro do painel .map); a edição abre no lugar.
+:host {
+  display: block;
+  border-top: 1px solid rgba(154, 139, 120, 0.3);
+}
+
+:host(:first-child) {
+  border-top: 0;
+}
+
+.topic-row {
+  padding: 1.25rem 1.25rem 1.4rem;
+}
+
+.topic-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.topic-title {
+  margin: 0;
+  padding-top: 0.55rem;
+  font-family: 'Merriweather', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.topic-items {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 70ch;
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  line-height: 1.6;
+  color: var(--color-text);
+
+  li::marker {
+    color: var(--color-secondary);
+  }
+}
+
+button {
+  min-height: var(--control-min-height);
+  border-radius: var(--control-radius);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-editar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: var(--control-min-height);
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-secondary);
+  font-size: 0.9rem;
+
+  svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-secondary);
+  }
+}
+
+.editor {
+  display: grid;
+  gap: 0.6rem;
+  background: var(--color-surface-muted);
+}
+
+.rotulo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.campo {
+  width: 100%;
+  min-height: var(--control-min-height);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.5;
+}
+
+textarea.campo {
+  resize: vertical;
+  field-sizing: content; // altura automática onde houver suporte
+  min-height: 4.5rem;
+}
+
+.itens {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.btn-remover {
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 0.85rem;
+}
+
+.btn-adicionar {
+  justify-self: start;
+  padding: 0.4rem 0.9rem;
+  border: 1px dashed var(--color-border);
+  background: #fff;
+  color: var(--color-secondary);
+  font-size: 0.9rem;
+}
+
+.erro {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.btn-cancelar {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-text);
+}
+
+.btn-salvar {
+  padding: 0.4rem 1.25rem;
+  background: var(--color-secondary);
+  color: #fff;
+}
