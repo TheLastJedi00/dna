@@ -1,12 +1,107 @@
-import { Component, input } from '@angular/core';
-import { PilarAnalise } from '../../core/constants/supply-catalog';
+import { Component, computed, inject, input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { PilarAnalise, SecaoAnalise, SUPPLY_CATALOG } from '../../core/constants/supply-catalog';
+import { SupplyGestao } from '../../core/models/supply.model';
+import { SupplyService } from '../../core/services/supply.service';
+import { UserService } from '../../core/services/user.service';
+import { loadState } from '../../core/utils/load-state';
+import { userLabel, userSubject } from '../../core/utils/pronoun';
+import { PillarLoad } from '../../shared/feedback/pillar-load/pillar-load';
+import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
+import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
+import { WelcomeBand } from '../../shared/headers/welcome-band/welcome-band';
+import { TopicListCard } from '../../shared/cards/topic-list-card/topic-list-card';
 
-/** Spec 013: análise de um pilar na gestão (leitura e edição por tópico). */
+/** Seção do catálogo com os módulos que já foram gerados (ou `null`). */
+export interface BlocoAnalise {
+  secao: SecaoAnalise;
+  modulos: { modulo: string; supply: SupplyGestao | null }[];
+}
+
+const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** "Editado por Bia em 08/12/2026 às 09:00" (spec 013, Estratégia 8). */
+export function textoEdicao(
+  supply: Pick<SupplyGestao, 'editadoEm' | 'editadoPorNome'>,
+): string | null {
+  if (!supply.editadoEm) return null;
+  const quando = new Date(supply.editadoEm);
+  if (Number.isNaN(quando.getTime())) return null;
+  const [data, hora] = DATA_HORA.format(quando).split(', ');
+  const quem = supply.editadoPorNome ?? 'alguém da equipe';
+  return `Editado por ${quem} em ${data} às ${hora}`;
+}
+
+/**
+ * Spec 013: análise de um pilar na gestão — leitura e edição por tópico, numa
+ * rota própria sob a ficha. O Voltar leva à ficha (`user-supply/:userId`).
+ */
 @Component({
   selector: 'app-pillar-analysis',
-  template: '',
+  imports: [UserPanelHeader, UserPanelFooter, WelcomeBand, PillarLoad, TopicListCard],
+  templateUrl: './pillar-analysis.html',
+  styleUrl: './pillar-analysis.scss',
 })
-export class PillarAnalysis {
+export class PillarAnalysis implements OnInit {
+  /** Parâmetros da rota (`withComponentInputBinding`). */
   userId = input.required<string>();
   pilar = input.required<PilarAnalise>();
+
+  private readonly router = inject(Router);
+  private readonly users = inject(UserService);
+  private readonly supply = inject(SupplyService);
+
+  readonly catalogo = computed(() => SUPPLY_CATALOG[this.pilar()]);
+
+  readonly user = loadState(() => firstValueFrom(this.users.findUserById(this.userId())));
+  readonly analise = loadState(
+    () => firstValueFrom(this.supply.listarDaGestao(this.userId(), this.pilar())),
+    { isEmpty: (lista) => lista.length === 0 },
+  );
+
+  /** Nome na faixa; com erro no cadastro, só "Usuária"/"Usuário". */
+  readonly nome = computed(() =>
+    this.user.status() === 'error' ? userLabel(undefined) : (this.user.data()?.fullName ?? null),
+  );
+
+  /** "a usuária" / "o usuário", pelo pronome do cadastro. */
+  readonly sujeito = computed(() => userSubject(this.user.data()?.pronoun));
+
+  readonly textoVoltar = computed(() => {
+    const primeiro = this.user.data()?.fullName?.trim().split(/\s+/)[0];
+    return primeiro ? `Ficha de ${primeiro}` : 'Ficha do usuário';
+  });
+
+  readonly blocos = computed<BlocoAnalise[]>(() => {
+    const porModulo = new Map((this.analise.data() ?? []).map((s) => [s.module, s]));
+    return this.catalogo().secoes.map((secao) => ({
+      secao,
+      modulos: secao.modulos.map((modulo) => ({ modulo, supply: porModulo.get(modulo) ?? null })),
+    }));
+  });
+
+  protected readonly textoEdicao = textoEdicao;
+
+  ngOnInit() {
+    this.user.load();
+    this.analise.load();
+  }
+
+  voltar() {
+    this.router.navigate(['/user-supply', this.userId()]);
+  }
+
+  /** Índice: rola até a seção e leva o foco para o título dela. */
+  irPara(chave: string) {
+    const titulo = document.getElementById(`secao-${chave}`);
+    titulo?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    titulo?.focus({ preventScroll: true });
+  }
 }
