@@ -50,6 +50,17 @@ describe('NumerologyForm', () => {
     component = fixture.componentInstance;
   });
 
+  it('"Ver Análise do DNA" abre a análise do pilar na gestão (spec 013)', () => {
+    component.userId.set('m1');
+    component.verAnalise();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([
+      '/user-supply',
+      'm1',
+      'analise',
+      'numerology',
+    ]);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
