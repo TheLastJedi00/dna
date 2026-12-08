@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, input, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PilarAnalise, SecaoAnalise, SUPPLY_CATALOG } from '../../core/constants/supply-catalog';
@@ -59,6 +59,7 @@ export class PillarAnalysis implements OnInit {
   private readonly router = inject(Router);
   private readonly users = inject(UserService);
   private readonly supply = inject(SupplyService);
+  private readonly document = inject(DOCUMENT);
 
   readonly catalogo = computed(() => SUPPLY_CATALOG[this.pilar()]);
 
@@ -140,6 +141,8 @@ export class PillarAnalysis implements OnInit {
   }
 
   ngOnInit() {
+    // A rota é filha da ficha: sem isto, abre na rolagem em que a ficha estava.
+    this.document.defaultView?.scrollTo({ top: 0 });
     this.user.load();
     this.analise.load();
   }
@@ -150,7 +153,7 @@ export class PillarAnalysis implements OnInit {
 
   /** Índice: rola até a seção e leva o foco para o título dela. */
   irPara(chave: string) {
-    const titulo = document.getElementById(`secao-${chave}`);
+    const titulo = this.document.getElementById(`secao-${chave}`);
     titulo?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     titulo?.focus({ preventScroll: true });
   }

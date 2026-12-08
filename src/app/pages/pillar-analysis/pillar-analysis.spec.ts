@@ -90,6 +90,12 @@ describe('PillarAnalysis (spec 013)', () => {
     expect(texto()).toContain('Tentar novamente');
   });
 
+  it('abre no topo da página (não herda a rolagem da ficha)', async () => {
+    spyOn(window, 'scrollTo');
+    await montar([modulo('sol')]);
+    expect(window.scrollTo as jasmine.Spy).toHaveBeenCalledWith({ top: 0 });
+  });
+
   it('Voltar leva à ficha, com o primeiro nome', async () => {
     await montar([modulo('sol')]);
     const router = TestBed.inject(Router);
