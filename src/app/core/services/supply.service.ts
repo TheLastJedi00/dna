@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SHOW_ERROR_MODAL } from '../interceptors/error-interceptor';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
@@ -57,6 +58,8 @@ export class SupplyService {
     return this.http.patch<SupplyGestao>(
       `${this.api}/gestao/${userId}/${pilar}/${modulo}/topicos/${indice}`,
       { title: topico.title, items: topico.items },
+      // O erro aparece dentro do editor, que mantém o rascunho.
+      { context: new HttpContext().set(SHOW_ERROR_MODAL, false) },
     );
   }
 }

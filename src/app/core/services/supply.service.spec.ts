@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SupplyService } from './supply.service';
+import { SHOW_ERROR_MODAL } from '../interceptors/error-interceptor';
 import { environment } from '../../../environments/environment';
 
 describe('SupplyService', () => {
@@ -64,6 +65,7 @@ describe('SupplyService', () => {
     const req = http.expectOne(`${api}/gestao/u1/numerology/missao/topicos/2`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ title: 'T', items: ['a'] });
+    expect(req.request.context.get(SHOW_ERROR_MODAL)).toBeFalse();
     req.flush({});
   });
 });

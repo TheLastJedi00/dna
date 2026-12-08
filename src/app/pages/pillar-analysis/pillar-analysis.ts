@@ -1,8 +1,9 @@
-import { Component, computed, inject, input, OnInit } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PilarAnalise, SecaoAnalise, SUPPLY_CATALOG } from '../../core/constants/supply-catalog';
-import { SupplyGestao } from '../../core/models/supply.model';
+import { SupplyGestao, Topic } from '../../core/models/supply.model';
+import { httpErrorMessage } from '../../core/utils/http-error-message';
 import { SupplyService } from '../../core/services/supply.service';
 import { UserService } from '../../core/services/user.service';
 import { loadState } from '../../core/utils/load-state';
@@ -11,7 +12,7 @@ import { PillarLoad } from '../../shared/feedback/pillar-load/pillar-load';
 import { UserPanelFooter } from '../../shared/footers/user-panel-footer/user-panel-footer';
 import { UserPanelHeader } from '../../shared/headers/user-panel-header/user-panel-header';
 import { WelcomeBand } from '../../shared/headers/welcome-band/welcome-band';
-import { TopicListCard } from '../../shared/cards/topic-list-card/topic-list-card';
+import { TopicEditor } from '../../shared/supply/topic-editor/topic-editor';
 
 /** Seção do catálogo com os módulos que já foram gerados (ou `null`). */
 export interface BlocoAnalise {
@@ -45,8 +46,9 @@ export function textoEdicao(
  */
 @Component({
   selector: 'app-pillar-analysis',
-  imports: [UserPanelHeader, UserPanelFooter, WelcomeBand, PillarLoad, TopicListCard],
+  imports: [UserPanelHeader, UserPanelFooter, WelcomeBand, PillarLoad, TopicEditor],
   templateUrl: './pillar-analysis.html',
+  host: { '(window:beforeunload)': 'avisarAntesDeFechar($event)' },
   styleUrl: './pillar-analysis.scss',
 })
 export class PillarAnalysis implements OnInit {
@@ -88,6 +90,54 @@ export class PillarAnalysis implements OnInit {
   });
 
   protected readonly textoEdicao = textoEdicao;
+
+  /** Tópico em edição (`<módulo>:<índice>`); só um por vez. */
+  readonly editando = signal<string | null>(null);
+  readonly salvando = signal(false);
+  readonly erroEdicao = signal<string | null>(null);
+
+  /** Há edição aberta (o canDeactivate pede confirmação para sair). */
+  readonly temEdicaoAberta = computed(() => this.editando() !== null);
+
+  /** Recarregar ou fechar a aba com edição aberta: o navegador pergunta. */
+  avisarAntesDeFechar(evento: BeforeUnloadEvent) {
+    if (this.temEdicaoAberta()) evento.preventDefault();
+  }
+
+  chave(modulo: string, indice: number): string {
+    return `${modulo}:${indice}`;
+  }
+
+  abrirEdicao(modulo: string, indice: number) {
+    if (this.editando() !== null) return;
+    this.erroEdicao.set(null);
+    this.editando.set(this.chave(modulo, indice));
+  }
+
+  cancelarEdicao() {
+    if (this.salvando()) return;
+    this.erroEdicao.set(null);
+    this.editando.set(null);
+  }
+
+  /** Grava o tópico e troca o módulo pelo que a API devolveu (com o selo). */
+  async salvarTopico(modulo: string, indice: number, topico: Topic) {
+    this.salvando.set(true);
+    this.erroEdicao.set(null);
+    try {
+      const atualizado = await firstValueFrom(
+        this.supply.editarTopico(this.userId(), this.pilar(), modulo, indice, topico),
+      );
+      this.analise.set(
+        (this.analise.data() ?? []).map((s) => (s.module === modulo ? atualizado : s)),
+      );
+      this.editando.set(null);
+    } catch (e) {
+      this.erroEdicao.set(httpErrorMessage(e, { preferServer: true }));
+    } finally {
+      this.salvando.set(false);
+    }
+  }
 
   ngOnInit() {
     this.user.load();

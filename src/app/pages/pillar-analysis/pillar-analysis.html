@@ -54,8 +54,17 @@
                   <p class="selo">{{ edicao }}</p>
                 }
                 <div class="map">
-                  @for (topico of s.topics; track $index) {
-                    <app-topic-list-card [title]="topico.title" [items]="topico.items" />
+                  @for (topico of s.topics; track $index; let i = $index) {
+                    <app-topic-editor
+                      [topic]="topico"
+                      [editing]="editando() === chave(s.module, i)"
+                      [locked]="editando() !== null && editando() !== chave(s.module, i)"
+                      [saving]="salvando() && editando() === chave(s.module, i)"
+                      [error]="editando() === chave(s.module, i) ? erroEdicao() : null"
+                      (edit)="abrirEdicao(s.module, i)"
+                      (cancel)="cancelarEdicao()"
+                      (save)="salvarTopico(s.module, i, $event)"
+                    />
                   }
                 </div>
               } @else {

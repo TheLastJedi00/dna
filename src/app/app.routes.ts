@@ -4,6 +4,7 @@ import { emailVerifiedGuard } from './core/guards/email-verified-guard';
 import { managerGuard } from './core/guards/manager-guard';
 import { ownershipGuard } from './core/guards/ownership-guard';
 import { pilarAnaliseGuard } from './core/guards/pilar-analise-guard';
+import { edicaoPendenteGuard } from './pages/pillar-analysis/edicao-pendente-guard';
 import { roleGuard } from './core/guards/role-guard';
 
 export const routes: Routes = [
@@ -58,6 +59,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/pillar-analysis/pillar-analysis').then((m) => m.PillarAnalysis),
     canActivate: [authGuard, emailVerifiedGuard, roleGuard, pilarAnaliseGuard],
+    canDeactivate: [edicaoPendenteGuard],
   },
   {
     path: 'human-design/:userId',
