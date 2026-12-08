@@ -1,0 +1,92 @@
+<app-user-panel-header></app-user-panel-header>
+<main class="pt-header">
+  <app-welcome-band [greeting]="'Análise de ' + catalogo().titulo" [name]="nome()" [compact]="true">
+    <button bandTop type="button" class="band-back" (click)="voltar()">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="m15 5-7 7 7 7" />
+      </svg>
+      {{ textoVoltar() }}
+    </button>
+    <p class="band-text">Leia e corrija o texto que {{ sujeito() }} vê no Matriz DNA.</p>
+  </app-welcome-band>
+
+  <div class="panel-body">
+    @switch (analise.status()) {
+      @case ('empty') {
+        <div class="vazio">
+          <p>A análise deste pilar ainda não foi gerada.</p>
+          <button type="button" class="link" (click)="voltar()">Voltar à ficha para gerar</button>
+        </div>
+      }
+      @case ('success') {
+        <nav class="indice" [attr.aria-label]="'Seções de ' + catalogo().titulo">
+          <h1 class="section-title">{{ catalogo().titulo }}</h1>
+          <ul>
+            @for (bloco of blocos(); track bloco.secao.chave) {
+              <li>
+                <button type="button" class="indice-item" (click)="irPara(bloco.secao.chave)">
+                  {{ bloco.secao.titulo }}
+                </button>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        @for (bloco of blocos(); track bloco.secao.chave) {
+          <section class="secao" [attr.aria-labelledby]="'secao-' + bloco.secao.chave">
+            <header class="secao-head">
+              <h2 class="secao-titulo" [id]="'secao-' + bloco.secao.chave" tabindex="-1">
+                {{ bloco.secao.titulo }}
+              </h2>
+              @if (!bloco.secao.visivelParaUsuaria) {
+                <span class="tag">Não aparece para {{ sujeito() }}</span>
+              }
+            </header>
+            @for (item of bloco.modulos; track item.modulo) {
+              @if (item.supply; as s) {
+                @if (textoEdicao(s); as edicao) {
+                  <p class="selo">{{ edicao }}</p>
+                }
+                <div class="map">
+                  @for (topico of s.topics; track $index; let i = $index) {
+                    <app-topic-editor
+                      [topic]="topico"
+                      [editing]="editando() === chave(s.module, i)"
+                      [locked]="editando() !== null && editando() !== chave(s.module, i)"
+                      [saving]="salvando() && editando() === chave(s.module, i)"
+                      [error]="editando() === chave(s.module, i) ? erroEdicao() : null"
+                      (edit)="abrirEdicao(s.module, i)"
+                      (cancel)="cancelarEdicao()"
+                      (save)="salvarTopico(s.module, i, $event)"
+                    />
+                  }
+                </div>
+              } @else {
+                <p class="pendente">Este módulo ainda não foi gerado.</p>
+              }
+            }
+          </section>
+        }
+      }
+      @default {
+        <app-pillar-load
+          [status]="analise.status()"
+          [error]="analise.error()"
+          [pillar]="'a análise de ' + catalogo().titulo"
+          variant="detail"
+          [cards]="3"
+          cardHeight="10rem"
+          gridClass="grid-cols-1"
+          (retry)="analise.load()"
+        />
+      }
+    }
+  </div>
+</main>
+<app-user-panel-footer></app-user-panel-footer>

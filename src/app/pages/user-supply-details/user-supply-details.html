@@ -47,6 +47,18 @@
               [statusTone]="tomStatus(pilar.chave)"
               (action)="openModal.set(pilar.chave)"
             />
+            @if (podeVerAnalise(pilar.chave)) {
+              <div class="pilar-extra">
+                <button
+                  type="button"
+                  class="pilar-analise"
+                  [attr.aria-label]="'Ver e editar análise de ' + pilar.titulo"
+                  (click)="abrirAnalise(pilar.chave)"
+                >
+                  Ver e editar análise
+                </button>
+              </div>
+            }
             @if (situacao(pilar.chave); as s) {
               @if (s.status === 'vazio') {
                 <div class="pilar-extra">
@@ -90,6 +102,16 @@
           <span class="plan-go">Abrir o Plano Perfeito</span>
         </span>
       </button>
+      @if (status.status() === 'error') {
+        <button
+          type="button"
+          class="pilar-analise mt-3"
+          aria-label="Ver e editar análise do Plano Perfeito"
+          (click)="abrirAnalise('perfect-plain')"
+        >
+          Ver e editar análise do Plano Perfeito
+        </button>
+      }
     </section>
   </div>
 </main>

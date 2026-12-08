@@ -1,0 +1,90 @@
+@if (!editing()) {
+  <section class="topic-row">
+    <div class="topic-head">
+      <h3 class="topic-title">{{ topic().title }}</h3>
+      <button
+        #botaoEditar
+        type="button"
+        class="btn-editar"
+        [disabled]="locked()"
+        [attr.aria-label]="'Editar tópico ' + topic().title"
+        (click)="edit.emit()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M16.86 4.49a2.1 2.1 0 0 1 2.97 2.97L8.5 18.79l-4 1 1-4 11.36-11.3Z" />
+        </svg>
+        <span>Editar</span>
+      </button>
+    </div>
+    <ul class="topic-items">
+      @for (item of topic().items; track $index) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  </section>
+} @else {
+  <form class="topic-row editor" (submit)="salvar($event)" novalidate>
+    <label class="rotulo" [for]="uid + '-titulo'">Título do tópico</label>
+    <input
+      #campoTitulo
+      class="campo"
+      type="text"
+      [id]="uid + '-titulo'"
+      [maxLength]="TITULO_MAX"
+      [value]="titulo()"
+      (input)="titulo.set($any($event.target).value)"
+    />
+
+    <fieldset class="itens">
+      <legend class="rotulo">Itens ({{ itens().length }} de {{ ITENS_MAX }})</legend>
+      @for (item of itens(); track $index; let i = $index) {
+        <div class="item">
+          <textarea
+            class="campo"
+            rows="2"
+            [attr.aria-label]="'Item ' + (i + 1)"
+            [maxLength]="ITEM_MAX"
+            [value]="item"
+            (input)="alterarItem(i, $any($event.target).value)"
+          ></textarea>
+          <button
+            type="button"
+            class="btn-remover"
+            [disabled]="itens().length <= 1"
+            [attr.aria-label]="'Remover item ' + (i + 1)"
+            (click)="removerItem(i)"
+          >
+            Remover
+          </button>
+        </div>
+      }
+      <button
+        type="button"
+        class="btn-adicionar"
+        [disabled]="itens().length >= ITENS_MAX"
+        (click)="adicionarItem()"
+      >
+        + Adicionar item
+      </button>
+    </fieldset>
+
+    @if (mensagem(); as erro) {
+      <p class="erro" role="alert">{{ erro }}</p>
+    }
+
+    <div class="acoes">
+      <button type="button" class="btn-cancelar" [disabled]="saving()" (click)="cancel.emit()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-salvar" [disabled]="saving()">
+        {{ saving() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+}

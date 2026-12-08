@@ -197,6 +197,28 @@ Página `perfect-plain/:userId` (síntese dos 3 pilares, módulo único). O gati
 "Gerar/Ver Plano Perfeito" fica no painel admin (`user-supply-details`), onde cada
 pilar é um botão no padrão do dashboard que abre o respectivo form/gatilho em modal.
 
+## Análise dos pilares na gestão (spec 013)
+
+Rota `user-supply/:userId/analise/:pilar` (`human-design`, `numerology`, `astrology`
+ou `perfect-plain`), com os guards da ficha + `pilarAnaliseGuard`, que devolve pilar
+desconhecido à ficha. A gestão lê e corrige o texto gerado pela IA sem passar pelas
+páginas da usuária. O **← Ficha de <nome>** volta à ficha, e o Voltar do navegador
+também funciona.
+
+- **Entradas:** "Ver e editar análise" na ficha (pilar com a análise gerada),
+  "Ver Análise do DNA" nos formulários dos pilares e "Ver Plano Perfeito" no modal do
+  Plano Perfeito.
+- **Página** (`pages/pillar-analysis`): índice das seções, os tópicos de cada módulo
+  (`SupplyService.listarDaGestao`), o rótulo "Não aparece para a usuária" nas seções
+  que só a gestão vê (portões, canais, conclusões) e o selo "Editado por … em …".
+- **Edição** (`shared/supply/topic-editor`): o botão **Editar** ao lado de cada tópico
+  abre título e itens no lugar (adicionar e remover itens; de 1 a 30). Um tópico por
+  vez; o erro ao salvar aparece no editor e o rascunho fica. Sair com uma edição aberta
+  pede confirmação (`edicaoPendenteGuard` + `beforeunload`).
+- **Catálogo** (`core/constants/supply-catalog.ts`): títulos e agrupamentos dos módulos
+  de cada pilar, usados pela página da gestão e pelas páginas `*-detail` da usuária.
+  Módulo novo na API entra aqui também (a spec confere a lista).
+
 ## Gestão de usuários (CRUD)
 
 Rota `management/users` (o endereço antigo `management/maestras` redireciona). A página

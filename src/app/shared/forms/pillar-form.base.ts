@@ -47,6 +47,14 @@ export abstract class PillarFormBase {
   /** Preenchido automaticamente e ainda não conferido: sem gerar análise. */
   readonly aRevisar = computed(() => estaARevisar(this.dadosDeRevisao()));
 
+  /**
+   * "Ver Análise do DNA": a análise do pilar na gestão (spec 013), com o
+   * Voltar levando à ficha. Os formulários de pilar só existem na ficha.
+   */
+  verAnalise(): void {
+    this.router.navigate(['/user-supply', this.userId(), 'analise', this.pillar]);
+  }
+
   /** "Confirmar sem alterar" (spec 012, Estratégia 6). */
   async confirmar(): Promise<void> {
     const id = this.dadosDeRevisao()?.id;

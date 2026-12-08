@@ -1,8 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SHOW_ERROR_MODAL } from '../interceptors/error-interceptor';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
-import { Supply } from '../models/supply.model';
+import { Supply, SupplyGestao, Topic } from '../models/supply.model';
+import { PilarAnalise } from '../constants/supply-catalog';
 
 @Injectable({
   providedIn: 'root',
@@ -38,5 +40,26 @@ export class SupplyService {
 
   createFullPillar(pillar: string, userId: string) {
     return this.http.post<any>(`${this.api}/${pillar}/${userId}`, null);
+  }
+
+  /** Spec 013: todos os módulos gerados do pilar, para a tela da gestão. */
+  listarDaGestao(userId: string, pilar: PilarAnalise): Observable<SupplyGestao[]> {
+    return this.http.get<SupplyGestao[]>(`${this.api}/gestao/${userId}/${pilar}`);
+  }
+
+  /** Spec 013: troca um tópico (título e itens) de um módulo gerado. */
+  editarTopico(
+    userId: string,
+    pilar: PilarAnalise,
+    modulo: string,
+    indice: number,
+    topico: Topic,
+  ): Observable<SupplyGestao> {
+    return this.http.patch<SupplyGestao>(
+      `${this.api}/gestao/${userId}/${pilar}/${modulo}/topicos/${indice}`,
+      { title: topico.title, items: topico.items },
+      // O erro aparece dentro do editor, que mantém o rascunho.
+      { context: new HttpContext().set(SHOW_ERROR_MODAL, false) },
+    );
   }
 }

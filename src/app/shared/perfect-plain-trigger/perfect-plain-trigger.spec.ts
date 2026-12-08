@@ -76,9 +76,9 @@ describe('PerfectPlainTrigger', () => {
     expect(cmp.check.error()).toContain('instabilidade');
   });
 
-  it('view navega para /perfect-plain/:userId', async () => {
+  it('view abre o Plano Perfeito na gestão (spec 013)', async () => {
     const cmp = await build(true, true, true);
     cmp.view();
-    expect(router.navigate).toHaveBeenCalledWith(['perfect-plain', 'u1']);
+    expect(router.navigate).toHaveBeenCalledWith(['/user-supply', 'u1', 'analise', 'perfect-plain']);
   });
 });

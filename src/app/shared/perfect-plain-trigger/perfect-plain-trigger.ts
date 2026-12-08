@@ -77,7 +77,8 @@ export class PerfectPlainTrigger implements OnInit {
     }
   }
 
+  /** Spec 013: abre o Plano Perfeito na gestão (ler e editar), sob a ficha. */
   view() {
-    this.router.navigate(['perfect-plain', this.userId()]);
+    this.router.navigate(['/user-supply', this.userId(), 'analise', 'perfect-plain']);
   }
 }
