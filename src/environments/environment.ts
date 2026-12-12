@@ -1,7 +1,7 @@
-// Produção: API de produção + projeto Firebase `dna-empresaria-6c142`.
+// Produção (app.matrizdna.com e app.matrizdna.com.br): API de produção + projeto Firebase `dna-empresaria-6c142`.
 // A config do app Web do Firebase não é segredo (vai no bundle do navegador).
 export const environment = {
-  apiUrl: 'https://dna-api-iota.vercel.app',
+  apiUrl: 'https://api.matrizdna.com',
   firebase: {
     apiKey: 'AIzaSyCEGvt7zuVSc_ySNn3AaKehxCys2MfExiU',
     authDomain: 'dna-empresaria-6c142.firebaseapp.com',

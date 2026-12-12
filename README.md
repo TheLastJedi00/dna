@@ -299,12 +299,19 @@ POST/PATCH.
 
 | Arquivo | API | Projeto Firebase |
 | --- | --- | --- |
-| `environment.ts` (produção) | `dna-api-iota.vercel.app` | `dna-empresaria-6c142` |
+| `environment.ts` (produção) | `api.matrizdna.com` | `dna-empresaria-6c142` |
 | `environment.development.ts` | `dev-dna-api.vercel.app` | `dna-empresaria-dev` |
 | `environment.local.ts` (`ng serve -c local`) | `localhost:3000` | `dna-empresaria-dev` |
 
+Domínios de produção: o front responde em `app.matrizdna.com` e `app.matrizdna.com.br`
+(os dois chamam `api.matrizdna.com`; `api.matrizdna.com.br` é alias). Durante a
+transição, `dna-empresaria.vercel.app` continua no ar. Staging: `dev-dna-empresaria.vercel.app`.
+
 No console do Firebase de cada projeto: provedor E-mail/senha ativo, domínios
-autorizados (`localhost` e o domínio do front) e templates de e-mail em português.
+autorizados (`localhost` e os domínios do front — em produção, `app.matrizdna.com`,
+`app.matrizdna.com.br` e `dna-empresaria.vercel.app`) e templates de e-mail em português.
+Sem o domínio autorizado, os links de verificação e de redefinição de senha falham
+(`auth/unauthorized-continue-uri`), porque voltam para o domínio em que a pessoa está.
 
 ## Development server
 
