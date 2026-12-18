@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { defer, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { NumerologyForm } from './numerology-form';
 import { NumerologyService } from '../../../core/services/numerology.service';
@@ -9,12 +10,14 @@ import { DnaStatusService } from '../../../core/services/dna-status.service';
 import { SupplyService } from '../../../core/services/supply.service';
 import { PilarRevisaoService } from '../../../core/services/pilar-revisao.service';
 import { NumerologyData } from '../../../core/models/numdata.model';
+import { MODULOS_VALIDOS } from '../../../core/constants/supply-catalog';
 
 describe('NumerologyForm', () => {
   const revisao = jasmine.createSpyObj('PilarRevisaoService', ['confirmar']);
   let component: NumerologyForm;
   let fixture: ComponentFixture<NumerologyForm>;
   let numService: jasmine.SpyObj<NumerologyService>;
+  let supply: jasmine.SpyObj<SupplyService>;
 
   const form = () => component['numForm'];
 
@@ -27,6 +30,10 @@ describe('NumerologyForm', () => {
     numService.createNumerologyByUser.and.returnValue(of({} as NumerologyData));
     numService.getByUserId.and.returnValue(of({} as NumerologyData));
 
+    supply = jasmine.createSpyObj('SupplyService', ['isSupplyForThisUser', 'createModule']);
+    supply.isSupplyForThisUser.and.returnValue(of(false));
+    supply.createModule.and.returnValue(of({}));
+
     await TestBed.configureTestingModule({
       imports: [NumerologyForm],
       providers: [
@@ -36,7 +43,7 @@ describe('NumerologyForm', () => {
         { provide: PilarRevisaoService, useValue: revisao },
         {
           provide: SupplyService,
-          useValue: { isSupplyForThisUser: () => of(false), createFullPillar: () => of(null) },
+          useValue: supply,
         },
         {
           provide: ActivatedRoute,
@@ -59,6 +66,65 @@ describe('NumerologyForm', () => {
       'analise',
       'numerology',
     ]);
+  });
+
+  describe('gerar análise (fix: timeout na geração dos materiais)', () => {
+    const modulos = MODULOS_VALIDOS.numerology;
+
+    beforeEach(() => {
+      spyOn(window, 'alert');
+      component.userId.set('m1');
+    });
+
+    it('gera cada módulo numa requisição própria, até 5 por vez', async () => {
+      let emCurso = 0;
+      let pico = 0;
+      supply.createModule.and.callFake(() =>
+        defer(async () => {
+          emCurso++;
+          pico = Math.max(pico, emCurso);
+          await new Promise((r) => setTimeout(r, 0));
+          emCurso--;
+          return {};
+        }),
+      );
+
+      await component.createAllSupply();
+
+      expect(supply.createModule).toHaveBeenCalledTimes(modulos.length);
+      const pedidos = supply.createModule.calls.allArgs().map(([u, p, m]) => `${u}/${p}/${m}`);
+      expect(pedidos).toEqual(modulos.map((m) => `m1/numerology/${m}`));
+      expect(pico).toBe(5);
+      expect(window.alert).toHaveBeenCalledWith('Dados Gerados com Sucesso!');
+      expect(component.isLoading()).toBeFalse();
+    });
+
+    it('mostra o progresso enquanto gera', async () => {
+      const mensagens: (string | null)[] = [];
+      supply.createModule.and.callFake(() =>
+        defer(async () => {
+          mensagens.push(component.loadingMessage());
+          return {};
+        }),
+      );
+
+      await component.createAllSupply();
+
+      expect(mensagens[0]).toContain(`0 de ${modulos.length}`);
+      // O contador avança conforme os módulos ficam prontos.
+      expect(new Set(mensagens).size).toBeGreaterThan(1);
+      expect(component.loadingMessage()).toBeNull();
+    });
+
+    it('para no primeiro erro, sem mensagem de sucesso', async () => {
+      supply.createModule.and.returnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+
+      await component.createAllSupply();
+
+      expect(supply.createModule.calls.count()).toBeLessThanOrEqual(5);
+      expect(window.alert).not.toHaveBeenCalled();
+      expect(component.isLoading()).toBeFalse();
+    });
   });
 
   it('should create', () => {

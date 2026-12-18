@@ -8,6 +8,11 @@ import { DnaStatusService } from '../../core/services/dna-status.service';
 import { SupplyService } from '../../core/services/supply.service';
 import { PilarRevisaoService } from '../../core/services/pilar-revisao.service';
 import { CamposDeRevisao, estaARevisar } from '../../core/models/revisao.model';
+import { MODULOS_VALIDOS } from '../../core/constants/supply-catalog';
+import { mapComLimite } from '../../core/utils/concorrencia';
+
+/** Módulos gerados ao mesmo tempo (cada um é uma chamada ao Gemini na API). */
+const GERACAO_SIMULTANEA = 5;
 
 export type Pillar = 'astrology' | 'human-design' | 'numerology';
 
@@ -124,11 +129,27 @@ export abstract class PillarFormBase {
     );
   }
 
+  /**
+   * Gera a análise do pilar com uma requisição por módulo, até
+   * `GERACAO_SIMULTANEA` por vez. Numa requisição só (`POST /supply/:pillar/
+   * :userId`) o pilar inteiro passava dos 300s da função na Vercel. Módulos
+   * já gerados voltam na hora, então uma nova tentativa continua de onde parou.
+   */
   async createAllSupply(): Promise<void> {
+    const modulos = MODULOS_VALIDOS[this.pillar];
+    let prontos = 0;
+    const progresso = () =>
+      this.loadingMessage.set(
+        `Gerando análise: ${prontos} de ${modulos.length} módulos prontos. Não feche a página.`,
+      );
     this.isLoading.set(true);
-    this.loadingMessage.set('Isso pode levar alguns minutos, não feche a página.');
+    progresso();
     try {
-      await firstValueFrom(this.supplyService.createFullPillar(this.pillar, this.userId()));
+      await mapComLimite(modulos, GERACAO_SIMULTANEA, async (modulo) => {
+        await firstValueFrom(this.supplyService.createModule(this.userId(), this.pillar, modulo));
+        prontos++;
+        progresso();
+      });
       // O conteúdo acabou de ser refeito com os dados atuais: o aviso caduca.
       this.outdatedPillar.set(false);
       alert('Dados Gerados com Sucesso!');
